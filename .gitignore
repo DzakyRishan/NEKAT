@@ -1,7 +1,27 @@
+# Dependency & build output
 node_modules/
 .next/
+out/
+build/
 coverage/
-.DS_Store
-*.log
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment / secrets (password database, API key, service account)
 .env*
 !.env.example
+*service-account*.json
+firebase-adminsdk-*.json
+
+# Sisa AI Studio (tidak dipakai aplikasi)
+.aistudio/
+metadata.json
+public/assets/aistudio/
+
+# OS / editor / log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+npm-debug.log*
