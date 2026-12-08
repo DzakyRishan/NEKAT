@@ -1,0 +1,362 @@
+'use client';
+
+import React, { useState } from 'react';
+import { InquiryFormData } from '@/types';
+import { ADVENTURE_PACKAGES } from '@/data/packages';
+import { INDONESIAN_DESTINATIONS } from '@/data/destinations';
+import { buildConsultationMessage, getWhatsAppUrl } from '@/lib/whatsapp';
+import { Button } from './Button';
+import { MessageSquare, AlertCircle, CheckCircle, Send } from 'lucide-react';
+
+interface InquiryFormProps {
+  onShowNoticeModal: (message: string, context: string) => void;
+  initialPackage?: string;
+  initialDestination?: string;
+}
+
+export const InquiryForm: React.FC<InquiryFormProps> = ({
+  onShowNoticeModal,
+  initialPackage = '',
+  initialDestination = '',
+}) => {
+  const [formData, setFormData] = useState<InquiryFormData>({
+    name: '',
+    whatsapp: '',
+    packageInterest: initialPackage,
+    destination: initialDestination,
+    travelDate: '',
+    participantCount: '2',
+    experienceLevel: 'Pemula Aktif',
+    notes: '',
+    consent: true,
+  });
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  const validate = (): boolean => {
+    const errs: Record<string, string> = {};
+
+    if (!formData.name.trim()) {
+      errs.name = 'Nama lengkap wajib diisi.';
+    }
+
+    const cleanPhone = formData.whatsapp.replace(/[^0-9]/g, '');
+    if (!cleanPhone) {
+      errs.whatsapp = 'Nomor WhatsApp wajib diisi.';
+    } else if (cleanPhone.length < 9 || cleanPhone.length > 15) {
+      errs.whatsapp = 'Nomor WhatsApp tidak valid (harus 9 - 15 digit angka).';
+    }
+
+    if (!formData.packageInterest.trim()) {
+      errs.packageInterest = 'Pilih aktivitas atau paket yang diminati.';
+    }
+
+    if (!formData.destination.trim()) {
+      errs.destination = 'Pilih destinasi rencana perjalanan.';
+    }
+
+    const count = parseInt(formData.participantCount, 10);
+    if (isNaN(count) || count < 1) {
+      errs.participantCount = 'Jumlah peserta minimal 1 orang.';
+    }
+
+    if (!formData.consent) {
+      errs.consent = 'Harap setujui untuk dihubungi oleh tim NEKAT.';
+    }
+
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    setIsSubmitting(true);
+
+    const message = buildConsultationMessage({
+      source: 'inquiry_form',
+      packageName: formData.packageInterest,
+      location: formData.destination,
+      formData: formData,
+    });
+
+    const { url, isConfigured } = getWhatsAppUrl(message);
+
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setSubmitSuccess(true);
+
+      if (isConfigured && url) {
+        // Open WhatsApp directly
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        // WhatsApp is placeholder, trigger notice modal with copy mechanism
+        onShowNoticeModal(message, `Formulir: ${formData.packageInterest}`);
+      }
+    }, 400);
+  };
+
+  const handleChange = (
+    field: keyof InquiryFormData,
+    value: string | boolean
+  ) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="bg-[#17191E] border border-[#2D323B] rounded-sm p-6 sm:p-8 space-y-5 text-[#F5F3EE]"
+    >
+      <div className="border-b border-[#2D323B] pb-4">
+        <h3 className="text-xl sm:text-2xl font-heading font-bold uppercase tracking-tight text-white flex items-center gap-2">
+          <MessageSquare className="w-5 h-5 text-[#F02B35]" />
+          Formulir Konsultasi Petualangan
+        </h3>
+        <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+          Isi detail rencana ekspedisimu. Tim NEKAT akan menyiapkan rekomendasi, mengecek ketersediaan izin dan jadwal dengan operator lokal.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Nama */}
+        <div>
+          <label htmlFor="inq-name" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
+            Nama Lengkap <span className="text-[#F02B35]">*</span>
+          </label>
+          <input
+            id="inq-name"
+            type="text"
+            required
+            value={formData.name}
+            onChange={(e) => handleChange('name', e.target.value)}
+            placeholder="Contoh: Rian Pratama"
+            className={`w-full bg-[#101114] border ${
+              errors.name ? 'border-[#F02B35]' : 'border-[#2D323B]'
+            } rounded-xs px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#F02B35]`}
+          />
+          {errors.name && (
+            <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" />
+              {errors.name}
+            </p>
+          )}
+        </div>
+
+        {/* Nomor WhatsApp */}
+        <div>
+          <label htmlFor="inq-wa" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
+            Nomor WhatsApp Anda <span className="text-[#F02B35]">*</span>
+          </label>
+          <input
+            id="inq-wa"
+            type="tel"
+            required
+            value={formData.whatsapp}
+            onChange={(e) => handleChange('whatsapp', e.target.value)}
+            placeholder="Contoh: 081234567890"
+            className={`w-full bg-[#101114] border ${
+              errors.whatsapp ? 'border-[#F02B35]' : 'border-[#2D323B]'
+            } rounded-xs px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#F02B35]`}
+          />
+          {errors.whatsapp && (
+            <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" />
+              {errors.whatsapp}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Minat Paket / Aktivitas */}
+        <div>
+          <label htmlFor="inq-pkg" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
+            Aktivitas / Paket Diminati <span className="text-[#F02B35]">*</span>
+          </label>
+          <select
+            id="inq-pkg"
+            value={formData.packageInterest}
+            onChange={(e) => handleChange('packageInterest', e.target.value)}
+            className={`w-full bg-[#101114] border ${
+              errors.packageInterest ? 'border-[#F02B35]' : 'border-[#2D323B]'
+            } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
+          >
+            <option value="">-- Pilih Paket Contoh / Minat Aktivitas --</option>
+            {ADVENTURE_PACKAGES.map((pkg) => (
+              <option key={pkg.id} value={pkg.name}>
+                {pkg.name} ({pkg.difficulty})
+              </option>
+            ))}
+            <option value="Kustom Ekspedisi / Belum Yakin">Kustom Ekspedisi / Ingin Konsultasi Rute Lain</option>
+          </select>
+          {errors.packageInterest && (
+            <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" />
+              {errors.packageInterest}
+            </p>
+          )}
+        </div>
+
+        {/* Destinasi Rencana */}
+        <div>
+          <label htmlFor="inq-dest" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
+            Wilayah / Destinasi Rencana <span className="text-[#F02B35]">*</span>
+          </label>
+          <select
+            id="inq-dest"
+            value={formData.destination}
+            onChange={(e) => handleChange('destination', e.target.value)}
+            className={`w-full bg-[#101114] border ${
+              errors.destination ? 'border-[#F02B35]' : 'border-[#2D323B]'
+            } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
+          >
+            <option value="">-- Pilih Wilayah Destinasi --</option>
+            {INDONESIAN_DESTINATIONS.map((d) => (
+              <option key={d.id} value={d.name}>
+                {d.name} ({d.terrainType.slice(0, 30)}...)
+              </option>
+            ))}
+            <option value="Butuh Rekomendasi Destinasi">Butuh Rekomendasi Tim Sesuai Budget & Waktu</option>
+          </select>
+          {errors.destination && (
+            <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" />
+              {errors.destination}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* Jumlah Peserta */}
+        <div>
+          <label htmlFor="inq-count" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
+            Jumlah Peserta <span className="text-[#F02B35]">*</span>
+          </label>
+          <input
+            id="inq-count"
+            type="number"
+            min="1"
+            max="100"
+            value={formData.participantCount}
+            onChange={(e) => handleChange('participantCount', e.target.value)}
+            className={`w-full bg-[#101114] border ${
+              errors.participantCount ? 'border-[#F02B35]' : 'border-[#2D323B]'
+            } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
+          />
+          {errors.participantCount && (
+            <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" />
+              {errors.participantCount}
+            </p>
+          )}
+        </div>
+
+        {/* Tanggal Rencana (Opsional) */}
+        <div>
+          <label htmlFor="inq-date" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
+            Estimasi Tanggal <span className="text-neutral-500 font-normal">(Opsional)</span>
+          </label>
+          <input
+            id="inq-date"
+            type="text"
+            value={formData.travelDate || ''}
+            onChange={(e) => handleChange('travelDate', e.target.value)}
+            placeholder="Contoh: Akhir November 2026"
+            className="w-full bg-[#101114] border border-[#2D323B] rounded-xs px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#F02B35]"
+          />
+        </div>
+
+        {/* Level Pengalaman (Opsional) */}
+        <div>
+          <label htmlFor="inq-exp" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
+            Level Pengalaman <span className="text-neutral-500 font-normal">(Opsional)</span>
+          </label>
+          <select
+            id="inq-exp"
+            value={formData.experienceLevel || ''}
+            onChange={(e) => handleChange('experienceLevel', e.target.value)}
+            className="w-full bg-[#101114] border border-[#2D323B] rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]"
+          >
+            <option value="Pemula Aktif">Pemula Aktif (Pertama kali mencoba)</option>
+            <option value="Menengah">Menengah (Pernah mendaki / rafting sebelumnya)</option>
+            <option value="Berpengalaman">Berpengalaman (Rutin aktivitas outdoor)</option>
+            <option value="Ekstrem / Atlet">Mahir / Atletik</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Catatan Khusus */}
+      <div>
+        <label htmlFor="inq-notes" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
+          Catatan, Kebutuhan Khusus, atau Pertanyaan <span className="text-neutral-500 font-normal">(Opsional)</span>
+        </label>
+        <textarea
+          id="inq-notes"
+          rows={3}
+          value={formData.notes || ''}
+          onChange={(e) => handleChange('notes', e.target.value)}
+          placeholder="Misal: kami butuh sewa tenda tambahan, ada anggota kelompok vegetarian, dsb."
+          className="w-full bg-[#101114] border border-[#2D323B] rounded-xs px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#F02B35]"
+        />
+      </div>
+
+      {/* Consent Checkbox */}
+      <div className="pt-2">
+        <label className="flex items-start gap-2.5 cursor-pointer text-xs text-neutral-300">
+          <input
+            type="checkbox"
+            checked={formData.consent}
+            onChange={(e) => handleChange('consent', e.target.checked)}
+            className="mt-0.5 rounded-xs border-[#2D323B] text-[#F02B35] focus:ring-[#F02B35] bg-[#101114]"
+          />
+          <span>
+            Saya setuju dihubungi oleh tim NEKAT melalui WhatsApp untuk keperluan pembahasan rute, ketersediaan operator, dan estimasi biaya. Informasi yang diberikan hanya digunakan untuk menanggapi permintaan ini.
+          </span>
+        </label>
+        {errors.consent && (
+          <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
+            <AlertCircle className="w-3 h-3" />
+            {errors.consent}
+          </p>
+        )}
+      </div>
+
+      {/* Action Button */}
+      <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="text-xs text-neutral-400">
+          * Konsultasi bebas biaya pra-komitmen. Tidak ada pemotongan biaya sebelum kesepakatan resmi.
+        </div>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={isSubmitting}
+          icon={isSubmitting ? undefined : <Send className="w-4 h-4" />}
+          className="w-full sm:w-auto min-w-[220px]"
+        >
+          {isSubmitting ? 'MEMPROSES...' : 'KIRIM KONSULTASI KE WHATSAPP'}
+        </Button>
+      </div>
+
+      {submitSuccess && (
+        <div className="p-3 rounded-xs bg-green-950/40 border border-green-800 text-green-300 text-xs flex items-center gap-2">
+          <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />
+          <span>Draf konsultasi Anda berhasil dipersiapkan. Silakan lanjutkan pesan di aplikasi WhatsApp atau gunakan draf yang muncul.</span>
+        </div>
+      )}
+    </form>
+  );
+};

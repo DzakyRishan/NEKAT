@@ -1,0 +1,6 @@
+{
+  "name": "NEKAT — Paket Wisata Ekstrem & Adventure Indonesia",
+  "description": "Jelajahi petualangan ekstrem Indonesia bersama NEKAT. Temukan inspirasi pendakian, arung jeram, paralayang, surfing, dan pengalaman outdoor yang menantang.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
