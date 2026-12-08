@@ -1,20 +1,53 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# NEKAT — Paket Wisata Ekstrem & Adventure Indonesia
 
-# Run and deploy your AI Studio app
+Website paket wisata petualangan (pendakian, arung jeram, paralayang, surfing, panjat tebing, off-road) untuk mata kuliah Web Programming for Business.
 
-This contains everything you need to run your app locally.
+## Tech stack
 
-View your app in AI Studio: https://ai.studio/apps/29efe8af-3098-492b-9cab-0e8a160585c8
+| Bagian | Teknologi |
+|---|---|
+| Frontend | Next.js 15 (App Router), React 19, Tailwind CSS 4 |
+| Backend | Next.js Route Handlers (`app/api/**/route.js`, JavaScript) |
+| Database | PostgreSQL (lokal, dikelola lewat pgAdmin) dengan driver `pg` |
 
-## Run Locally
+## Struktur folder
 
-**Prerequisites:**  Node.js
+```
+app/            halaman Next.js + app/api/ (endpoint backend)
+components/     komponen UI (layout, sections, ui)
+data/           data statis lama (sumber seed.sql)
+database/       schema.sql + seed.sql
+lib/            db.js (koneksi Postgres), api.js (helper respons)
+types/          tipe TypeScript
+```
 
+## Setup lokal
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. Install dependency:
+   ```
+   npm install
+   ```
+2. Di pgAdmin, buat database (mis. `NEKAT`), buka **Query Tool**, jalankan `database/schema.sql` lalu `database/seed.sql`.
+3. Salin `.env.example` menjadi `.env.local`, isi password dan nama database kamu.
+4. Jalankan:
+   ```
+   npm run dev
+   ```
+5. Buka http://localhost:3000 (website) dan http://localhost:3000/api/packages (cek API).
+
+## Endpoint API
+
+| Method | URL | Keterangan |
+|---|---|---|
+| GET | `/api/packages` | Filter: `?category=`, `?difficulty=`, `?featured=` |
+| GET | `/api/packages/[slug]` | Detail paket, 404 jika tidak ada |
+| GET | `/api/categories` | Kategori aktivitas |
+| GET | `/api/destinations` | Destinasi per wilayah |
+| GET | `/api/faqs` | FAQ |
+| GET | `/api/gallery` | Galeri foto |
+| POST | `/api/inquiries` | Simpan formulir konsultasi (422 jika data tidak valid) |
+
+## Catatan
+
+- Jangan commit `.env.local`, isinya password database.
+- Script npm memanggil `node node_modules/...` langsung supaya tetap jalan walaupun nama folder mengandung `&` di Windows.
