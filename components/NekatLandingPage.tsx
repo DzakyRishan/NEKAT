@@ -22,14 +22,16 @@ import { PackageDetailModal } from '@/components/ui/PackageDetailModal';
 import { ImageLightbox } from '@/components/ui/ImageLightbox';
 import { WhatsAppNoticeModal } from '@/components/ui/WhatsAppNoticeModal';
 
-import { AdventurePackage, ActivityCategoryId, RegionId, LandingData } from '@/types';
+import { AdventurePackage, ActivityCategoryId, RegionId, LandingData, SessionUser } from '@/types';
 import { buildConsultationMessage, getWhatsAppUrl } from '@/lib/whatsapp';
 
 interface NekatLandingPageProps {
   data: LandingData;
+  /** null = pengunjung belum login. Halaman tetap bisa dilihat tanpa login. */
+  user: SessionUser | null;
 }
 
-export function NekatLandingPage({ data }: NekatLandingPageProps) {
+export function NekatLandingPage({ data, user }: NekatLandingPageProps) {
   // Category & Region filter states
   const [selectedCategory, setSelectedCategory] = useState<ActivityCategoryId | 'all'>('all');
   const [selectedRegion, setSelectedRegion] = useState<RegionId | 'all'>('all');
@@ -127,7 +129,7 @@ export function NekatLandingPage({ data }: NekatLandingPageProps) {
       <AnnouncementBar />
 
       {/* 2. Sticky Navbar */}
-      <Navbar onDirectConsult={handleGeneralConsult} />
+      <Navbar onDirectConsult={handleGeneralConsult} user={user} />
 
       {/* 3. Hero Section */}
       <main className="flex-1">
@@ -182,6 +184,7 @@ export function NekatLandingPage({ data }: NekatLandingPageProps) {
           packages={data.packages}
           destinations={data.destinations}
           onShowNoticeModal={handleShowNotice}
+          user={user}
           preselectedPackage={preselectedPackageName}
           preselectedDestination={preselectedDestinationName}
         />

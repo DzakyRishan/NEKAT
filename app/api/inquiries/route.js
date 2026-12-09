@@ -1,5 +1,6 @@
 import { query } from '@/lib/db';
 import { ok, fail, handle } from '@/lib/api';
+import { auth } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,12 +8,18 @@ const str = (v, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : 
 
 /**
  * POST /api/inquiries
- * Menyimpan formulir konsultasi. Aturan validasi sama dengan InquiryForm.tsx.
+ * Menyimpan formulir konsultasi. Wajib login; inquiry dicatat dengan user_id pengirim.
+ * Aturan validasi sama dengan InquiryForm.tsx.
  *
  * Sengaja TIDAK ada GET di sini: daftar inquiry berisi nama & nomor WhatsApp
- * pengunjung, jadi hanya boleh dibuka lewat halaman admin yang memakai login.
+ * pengunjung, jadi hanya ditampilkan di halaman /admin (khusus role admin).
  */
 export const POST = handle(async (request) => {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return fail('Silakan masuk dulu untuk mengirim formulir konsultasi.', 401);
+  }
+
   let body;
   try {
     body = await request.json();
@@ -49,11 +56,12 @@ export const POST = handle(async (request) => {
 
   const rows = await query(
     `INSERT INTO inquiries
-       (name, whatsapp, package_interest, destination, travel_date,
+       (user_id, name, whatsapp, package_interest, destination, travel_date,
         participant_count, experience_level, notes, consent)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      RETURNING id, created_at AS "createdAt"`,
     [
+      Number(session.user.id),
       data.name,
       data.whatsapp,
       data.packageInterest,

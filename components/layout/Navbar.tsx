@@ -4,12 +4,15 @@ import React, { useState, useEffect } from 'react';
 import { BRAND_CONFIG } from '@/config/brand';
 import { Button } from '../ui/Button';
 import { Menu, X, ArrowUpRight, Compass } from 'lucide-react';
+import { UserMenu } from '../auth/UserMenu';
+import type { SessionUser } from '@/types';
 
 interface NavbarProps {
   onDirectConsult: () => void;
+  user: SessionUser | null;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onDirectConsult }) => {
+export const Navbar: React.FC<NavbarProps> = ({ onDirectConsult, user }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -81,6 +84,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onDirectConsult }) => {
 
           {/* Right Action: Desktop CTA & Mobile Toggle */}
           <div className="flex items-center gap-3">
+            <div className="hidden sm:block">
+              <UserMenu user={user} />
+            </div>
             <Button
               variant="primary"
               size="sm"
@@ -124,7 +130,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onDirectConsult }) => {
               ))}
             </nav>
 
-            <div className="mt-5 px-4 pt-4 border-t border-[#2D323B]/60">
+            <div className="mt-5 px-4 pt-4 border-t border-[#2D323B]/60 space-y-3">
+              <UserMenu user={user} fullWidth />
               <Button
                 variant="primary"
                 size="md"
