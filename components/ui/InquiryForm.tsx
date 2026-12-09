@@ -1,12 +1,36 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { InquiryFormData, AdventurePackage, IndonesianDestination, SessionUser } from '@/types';
 import { buildConsultationMessage, getWhatsAppUrl } from '@/lib/whatsapp';
 import { Button } from './Button';
 import { MessageSquare, AlertCircle, CheckCircle, Send, LogIn } from 'lucide-react';
 
 const LOGIN_URL = `/login?callbackUrl=${encodeURIComponent('/#kontak')}`;
+const CUSTOM_ACTIVITY_VALUE = 'Kustom Ekspedisi / Belum Yakin';
+const RECOMMEND_DEST_VALUE = 'Butuh Rekomendasi Destinasi';
+const GENERIC_ACTIVITY_WORDS = new Set([
+  'pendakian',
+  'arung',
+  'jeram',
+  'ekspedisi',
+  'rock',
+  'climbing',
+  'kaldera',
+  'sungai',
+  'paralayang',
+  'surfing',
+  'off-road',
+  'kepulauan',
+  'tebing',
+  'puncak',
+  'bukit',
+  'trekking',
+  'gunung',
+  'kawah',
+  'ngarai',
+  'lembah',
+]);
 
 interface InquiryFormProps {
   packages: AdventurePackage[];
@@ -173,6 +197,101 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
     }
   };
 
+  // Katalog aktivitas per wilayah (menggabungkan paket utama + sampleActivities tiap wilayah tanpa duplikat)
+  const { activityGroups, activityRegionMap } = useMemo(() => {
+    const regionMap = new Map<string, string>();
+    const groups = destinations.map((dest) => {
+      const regionPackages = packages.filter((p) => p.region === dest.region);
+      const pkgTextCorpus = regionPackages
+        .map((p) => `${p.name} ${p.location}`.toLowerCase())
+        .join(' ');
+
+      const items: { value: string; label: string; destinationName: string }[] = regionPackages.map(
+        (pkg) => ({
+          value: pkg.name,
+          label: `${pkg.name} (${pkg.difficulty})`,
+          destinationName: dest.name,
+        })
+      );
+
+      for (const sample of dest.sampleActivities ?? []) {
+        const keywords = sample
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, ' ')
+          .split(/\s+/)
+          .filter((w) => w.length >= 4 && !GENERIC_ACTIVITY_WORDS.has(w));
+
+        const alreadyCovered =
+          keywords.length > 0 && keywords.some((kw) => pkgTextCorpus.includes(kw));
+
+        if (!alreadyCovered) {
+          items.push({
+            value: sample,
+            label: `${sample} (Eksplorasi)`,
+            destinationName: dest.name,
+          });
+        }
+      }
+
+      for (const item of items) {
+        regionMap.set(item.value, dest.name);
+      }
+
+      return {
+        destinationName: dest.name,
+        items,
+      };
+    });
+
+    return { activityGroups: groups, activityRegionMap: regionMap };
+  }, [destinations, packages]);
+
+  const selectedRegionGroup = activityGroups.find(
+    (g) => g.destinationName === formData.destination
+  );
+
+  // Pilih Wilayah (kiri): kurasi daftar Aktivitas di kanan & reset aktivitas jika tidak cocok dengan wilayah baru
+  const handleDestinationChange = (nextDest: string) => {
+    const currentPkgRegion = activityRegionMap.get(formData.packageInterest);
+    const shouldResetPkg =
+      Boolean(nextDest) &&
+      nextDest !== RECOMMEND_DEST_VALUE &&
+      Boolean(currentPkgRegion) &&
+      currentPkgRegion !== nextDest;
+
+    setFormData((prev) => ({
+      ...prev,
+      destination: nextDest,
+      packageInterest: shouldResetPkg ? '' : prev.packageInterest,
+    }));
+
+    if (errors.destination) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next.destination;
+        return next;
+      });
+    }
+  };
+
+  // Pilih Aktivitas/Paket (kanan): otomatis sesuaikan Wilayah di kiri jika paket punya wilayah spesifik
+  const handlePackageChange = (nextPkg: string) => {
+    const matchedDest = activityRegionMap.get(nextPkg);
+    setFormData((prev) => ({
+      ...prev,
+      packageInterest: nextPkg,
+      destination: matchedDest ?? prev.destination,
+    }));
+
+    setErrors((prev) => {
+      if (!prev.packageInterest && !(matchedDest && prev.destination)) return prev;
+      const next = { ...prev };
+      delete next.packageInterest;
+      if (matchedDest) delete next.destination;
+      return next;
+    });
+  };
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -240,36 +359,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Minat Paket / Aktivitas */}
-        <div>
-          <label htmlFor="inq-pkg" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
-            Aktivitas / Paket Diminati <span className="text-[#F02B35]">*</span>
-          </label>
-          <select
-            id="inq-pkg"
-            value={formData.packageInterest}
-            onChange={(e) => handleChange('packageInterest', e.target.value)}
-            className={`w-full bg-[#101114] border ${
-              errors.packageInterest ? 'border-[#F02B35]' : 'border-[#2D323B]'
-            } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
-          >
-            <option value="">-- Pilih Paket Contoh / Minat Aktivitas --</option>
-            {packages.map((pkg) => (
-              <option key={pkg.id} value={pkg.name}>
-                {pkg.name} ({pkg.difficulty})
-              </option>
-            ))}
-            <option value="Kustom Ekspedisi / Belum Yakin">Kustom Ekspedisi / Ingin Konsultasi Rute Lain</option>
-          </select>
-          {errors.packageInterest && (
-            <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
-              <AlertCircle className="w-3 h-3" />
-              {errors.packageInterest}
-            </p>
-          )}
-        </div>
-
-        {/* Destinasi Rencana */}
+        {/* Kiri: Wilayah / Destinasi Rencana */}
         <div>
           <label htmlFor="inq-dest" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
             Wilayah / Destinasi Rencana <span className="text-[#F02B35]">*</span>
@@ -277,7 +367,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
           <select
             id="inq-dest"
             value={formData.destination}
-            onChange={(e) => handleChange('destination', e.target.value)}
+            onChange={(e) => handleDestinationChange(e.target.value)}
             className={`w-full bg-[#101114] border ${
               errors.destination ? 'border-[#F02B35]' : 'border-[#2D323B]'
             } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
@@ -288,12 +378,85 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
                 {d.name} ({d.terrainType.slice(0, 30)}...)
               </option>
             ))}
-            <option value="Butuh Rekomendasi Destinasi">Butuh Rekomendasi Tim Sesuai Budget & Waktu</option>
+            <option value={RECOMMEND_DEST_VALUE}>Butuh Rekomendasi Tim Sesuai Budget & Waktu</option>
           </select>
           {errors.destination && (
             <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
               <AlertCircle className="w-3 h-3" />
               {errors.destination}
+            </p>
+          )}
+        </div>
+
+        {/* Kanan: Minat Paket / Aktivitas (dua arah dengan Wilayah) */}
+        <div>
+          <label htmlFor="inq-pkg" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
+            Aktivitas / Paket Diminati <span className="text-[#F02B35]">*</span>
+          </label>
+          <select
+            id="inq-pkg"
+            value={formData.packageInterest}
+            onChange={(e) => handlePackageChange(e.target.value)}
+            className={`w-full bg-[#101114] border ${
+              errors.packageInterest ? 'border-[#F02B35]' : 'border-[#2D323B]'
+            } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
+          >
+            <option value="">
+              {selectedRegionGroup
+                ? `-- Pilih Aktivitas di ${selectedRegionGroup.destinationName} --`
+                : '-- Pilih Paket / Minat Aktivitas --'}
+            </option>
+
+            {selectedRegionGroup ? (
+              <>
+                <optgroup label={`★ Pilihan di ${selectedRegionGroup.destinationName}`}>
+                  {selectedRegionGroup.items.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <option value={CUSTOM_ACTIVITY_VALUE}>
+                  Kustom Ekspedisi di {selectedRegionGroup.destinationName} / Rute Lain
+                </option>
+                <optgroup label="Wilayah Lainnya (otomatis sesuaikan wilayah)">
+                  {activityGroups
+                    .filter((g) => g.destinationName !== selectedRegionGroup.destinationName)
+                    .flatMap((g) =>
+                      g.items.map((item) => (
+                        <option key={item.value} value={item.value}>
+                          [{g.destinationName}] {item.label}
+                        </option>
+                      ))
+                    )}
+                </optgroup>
+              </>
+            ) : (
+              <>
+                {activityGroups.map((group) => (
+                  <optgroup key={group.destinationName} label={group.destinationName}>
+                    {group.items.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+                <option value={CUSTOM_ACTIVITY_VALUE}>
+                  Kustom Ekspedisi / Ingin Konsultasi Rute Lain
+                </option>
+              </>
+            )}
+          </select>
+          {selectedRegionGroup && !errors.packageInterest && (
+            <p className="text-[11px] text-[#D7FF3F]/80 mt-1">
+              Menampilkan kurasi aktivitas untuk wilayah {selectedRegionGroup.destinationName}.
+            </p>
+          )}
+          {errors.packageInterest && (
+            <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" />
+              {errors.packageInterest}
             </p>
           )}
         </div>
