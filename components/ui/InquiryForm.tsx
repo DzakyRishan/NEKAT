@@ -4,10 +4,11 @@ import React, { useMemo, useState } from 'react';
 import { InquiryFormData, AdventurePackage, IndonesianDestination, SessionUser } from '@/types';
 import { buildConsultationMessage, getWhatsAppUrl } from '@/lib/whatsapp';
 import { Button } from './Button';
-import { MessageSquare, AlertCircle, CheckCircle, Send, LogIn } from 'lucide-react';
+import { MessageSquare, AlertCircle, CheckCircle, Send, LogIn, Layers } from 'lucide-react';
 
 const LOGIN_URL = `/login?callbackUrl=${encodeURIComponent('/#kontak')}`;
 const CUSTOM_ACTIVITY_VALUE = 'Kustom Ekspedisi / Belum Yakin';
+const OTHER_ACTIVITY_SELECT_VALUE = '__OTHER_ACTIVITY__';
 const RECOMMEND_DEST_VALUE = 'Butuh Rekomendasi Destinasi';
 const GENERIC_ACTIVITY_WORDS = new Set([
   'pendakian',
@@ -66,11 +67,18 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [showAllDestinations, setShowAllDestinations] = useState(false);
+  const [showAllActivities, setShowAllActivities] = useState(false);
+  const [isCustomActivity, setIsCustomActivity] = useState(false);
+  const [customActivityInput, setCustomActivityInput] = useState('');
 
   const [prevPkg, setPrevPkg] = useState(initialPackage);
   if (initialPackage !== prevPkg) {
     setPrevPkg(initialPackage);
     if (initialPackage) {
+      setIsCustomActivity(false);
+      setShowAllActivities(false);
+      setShowAllDestinations(false);
       setFormData((prev) => ({ ...prev, packageInterest: initialPackage }));
     }
   }
@@ -79,6 +87,8 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   if (initialDestination !== prevDest) {
     setPrevDest(initialDestination);
     if (initialDestination) {
+      setShowAllActivities(false);
+      setShowAllDestinations(false);
       setFormData((prev) => ({ ...prev, destination: initialDestination }));
     }
   }
@@ -249,15 +259,29 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   const selectedRegionGroup = activityGroups.find(
     (g) => g.destinationName === formData.destination
   );
+  const matchedRegionForActivity = !isCustomActivity
+    ? activityRegionMap.get(formData.packageInterest)
+    : undefined;
 
-  // Pilih Wilayah (kiri): kurasi daftar Aktivitas di kanan & reset aktivitas jika tidak cocok dengan wilayah baru
+  const isDestinationCurated = Boolean(matchedRegionForActivity) && !showAllDestinations;
+  const isActivityCurated = Boolean(selectedRegionGroup) && !showAllActivities;
+
+  const visibleDestinations = isDestinationCurated
+    ? destinations.filter((d) => d.name === matchedRegionForActivity)
+    : destinations;
+
+  // Pilih Wilayah (kiri): kurasi daftar Aktivitas di kanan hanya untuk wilayah ini
   const handleDestinationChange = (nextDest: string) => {
     const currentPkgRegion = activityRegionMap.get(formData.packageInterest);
     const shouldResetPkg =
+      !isCustomActivity &&
       Boolean(nextDest) &&
       nextDest !== RECOMMEND_DEST_VALUE &&
       Boolean(currentPkgRegion) &&
       currentPkgRegion !== nextDest;
+
+    setShowAllDestinations(false);
+    setShowAllActivities(false);
 
     setFormData((prev) => ({
       ...prev,
@@ -274,8 +298,21 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
     }
   };
 
-  // Pilih Aktivitas/Paket (kanan): otomatis sesuaikan Wilayah di kiri jika paket punya wilayah spesifik
+  // Pilih Aktivitas/Paket (kanan): otomatis kurasi Wilayah di kiri sesuai aktivitas yang dipilih
   const handlePackageChange = (nextPkg: string) => {
+    if (nextPkg === OTHER_ACTIVITY_SELECT_VALUE) {
+      setIsCustomActivity(true);
+      setFormData((prev) => ({
+        ...prev,
+        packageInterest: customActivityInput.trim(),
+      }));
+      return;
+    }
+
+    setIsCustomActivity(false);
+    setShowAllActivities(false);
+    setShowAllDestinations(false);
+
     const matchedDest = activityRegionMap.get(nextPkg);
     setFormData((prev) => ({
       ...prev,
@@ -372,14 +409,37 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
               errors.destination ? 'border-[#F02B35]' : 'border-[#2D323B]'
             } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
           >
-            <option value="">-- Pilih Wilayah Destinasi --</option>
-            {destinations.map((d) => (
+            {!isDestinationCurated && (
+              <option value="">-- Pilih Wilayah Destinasi --</option>
+            )}
+            {visibleDestinations.map((d) => (
               <option key={d.id} value={d.name}>
                 {d.name} ({d.terrainType.slice(0, 30)}...)
               </option>
             ))}
-            <option value={RECOMMEND_DEST_VALUE}>Butuh Rekomendasi Tim Sesuai Budget & Waktu</option>
+            {!isDestinationCurated && (
+              <option value={RECOMMEND_DEST_VALUE}>Butuh Rekomendasi Tim Sesuai Budget & Waktu</option>
+            )}
           </select>
+
+          {matchedRegionForActivity && (
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-neutral-400">
+                {isDestinationCurated
+                  ? `Terkurasi untuk aktivitas ini`
+                  : `Menampilkan semua wilayah`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAllDestinations((prev) => !prev)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-white/5 border border-[#2D323B] text-[#D7FF3F] hover:border-[#D7FF3F]/60 hover:bg-white/10 transition-colors font-heading uppercase tracking-wider text-[10px]"
+              >
+                <Layers className="w-3 h-3" />
+                {isDestinationCurated ? 'Lainnya dari aktivitas ini' : 'Hanya wilayah aktivitas ini'}
+              </button>
+            </div>
+          )}
+
           {errors.destination && (
             <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
               <AlertCircle className="w-3 h-3" />
@@ -388,48 +448,38 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
           )}
         </div>
 
-        {/* Kanan: Minat Paket / Aktivitas (dua arah dengan Wilayah) */}
+        {/* Kanan: Minat Paket / Aktivitas */}
         <div>
           <label htmlFor="inq-pkg" className="block text-xs font-heading font-semibold uppercase tracking-wider text-neutral-300 mb-1.5">
             Aktivitas / Paket Diminati <span className="text-[#F02B35]">*</span>
           </label>
           <select
             id="inq-pkg"
-            value={formData.packageInterest}
+            value={isCustomActivity ? OTHER_ACTIVITY_SELECT_VALUE : formData.packageInterest}
             onChange={(e) => handlePackageChange(e.target.value)}
             className={`w-full bg-[#101114] border ${
               errors.packageInterest ? 'border-[#F02B35]' : 'border-[#2D323B]'
             } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
           >
             <option value="">
-              {selectedRegionGroup
+              {isActivityCurated && selectedRegionGroup
                 ? `-- Pilih Aktivitas di ${selectedRegionGroup.destinationName} --`
                 : '-- Pilih Paket / Minat Aktivitas --'}
             </option>
 
-            {selectedRegionGroup ? (
+            {isActivityCurated && selectedRegionGroup ? (
               <>
-                <optgroup label={`★ Pilihan di ${selectedRegionGroup.destinationName}`}>
-                  {selectedRegionGroup.items.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </optgroup>
-                <option value={CUSTOM_ACTIVITY_VALUE}>
-                  Kustom Ekspedisi di {selectedRegionGroup.destinationName} / Rute Lain
+                {selectedRegionGroup.items.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+                <option value={OTHER_ACTIVITY_SELECT_VALUE}>
+                  Aktivitas lainnya di {selectedRegionGroup.destinationName} (tulis sendiri)...
                 </option>
-                <optgroup label="Wilayah Lainnya (otomatis sesuaikan wilayah)">
-                  {activityGroups
-                    .filter((g) => g.destinationName !== selectedRegionGroup.destinationName)
-                    .flatMap((g) =>
-                      g.items.map((item) => (
-                        <option key={item.value} value={item.value}>
-                          [{g.destinationName}] {item.label}
-                        </option>
-                      ))
-                    )}
-                </optgroup>
+                <option value={CUSTOM_ACTIVITY_VALUE}>
+                  Kustom Ekspedisi / Butuh Rekomendasi Rute di {selectedRegionGroup.destinationName}
+                </option>
               </>
             ) : (
               <>
@@ -442,17 +492,54 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
                     ))}
                   </optgroup>
                 ))}
+                <option value={OTHER_ACTIVITY_SELECT_VALUE}>
+                  Aktivitas lainnya (tulis sendiri)...
+                </option>
                 <option value={CUSTOM_ACTIVITY_VALUE}>
                   Kustom Ekspedisi / Ingin Konsultasi Rute Lain
                 </option>
               </>
             )}
           </select>
-          {selectedRegionGroup && !errors.packageInterest && (
-            <p className="text-[11px] text-[#D7FF3F]/80 mt-1">
-              Menampilkan kurasi aktivitas untuk wilayah {selectedRegionGroup.destinationName}.
-            </p>
+
+          {isCustomActivity && (
+            <input
+              type="text"
+              value={customActivityInput}
+              onChange={(e) => {
+                const val = e.target.value;
+                setCustomActivityInput(val);
+                handleChange('packageInterest', val);
+              }}
+              placeholder={
+                selectedRegionGroup
+                  ? `Tulis aktivitas / rute di ${selectedRegionGroup.destinationName} (mis. Pendakian Semeru)`
+                  : 'Tulis nama aktivitas atau rute yang diinginkan'
+              }
+              className="mt-2 w-full bg-[#101114] border border-[#2D323B] rounded-xs px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#F02B35]"
+            />
           )}
+
+          {selectedRegionGroup && (
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-neutral-400">
+                {isActivityCurated
+                  ? `Hanya kurasi wilayah ${selectedRegionGroup.destinationName}`
+                  : `Menampilkan semua wilayah`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAllActivities((prev) => !prev)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs bg-white/5 border border-[#2D323B] text-[#D7FF3F] hover:border-[#D7FF3F]/60 hover:bg-white/10 transition-colors font-heading uppercase tracking-wider text-[10px]"
+              >
+                <Layers className="w-3 h-3" />
+                {isActivityCurated
+                  ? 'Lainnya di luar wilayah ini'
+                  : `Hanya kurasi ${selectedRegionGroup.destinationName}`}
+              </button>
+            </div>
+          )}
+
           {errors.packageInterest && (
             <p className="text-[11px] text-[#F02B35] mt-1 flex items-center gap-1">
               <AlertCircle className="w-3 h-3" />
