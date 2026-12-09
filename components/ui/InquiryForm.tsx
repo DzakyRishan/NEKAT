@@ -43,6 +43,22 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
+  const [prevPkg, setPrevPkg] = useState(initialPackage);
+  if (initialPackage !== prevPkg) {
+    setPrevPkg(initialPackage);
+    if (initialPackage) {
+      setFormData((prev) => ({ ...prev, packageInterest: initialPackage }));
+    }
+  }
+
+  const [prevDest, setPrevDest] = useState(initialDestination);
+  if (initialDestination !== prevDest) {
+    setPrevDest(initialDestination);
+    if (initialDestination) {
+      setFormData((prev) => ({ ...prev, destination: initialDestination }));
+    }
+  }
+
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
 
@@ -130,6 +146,8 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
       if (waWindow && url) {
         waWindow.opener = null;
         waWindow.location.href = url;
+      } else if (isConfigured && url) {
+        window.location.assign(url);
       } else {
         onShowNoticeModal(message, `Formulir: ${formData.packageInterest}`);
       }

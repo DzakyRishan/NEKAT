@@ -19,6 +19,15 @@ export const AnnouncementBar: React.FC = () => {
           <span className="font-normal">{BRAND_CONFIG.announcement.text}</span>
           <a
             href={BRAND_CONFIG.announcement.ctaTarget}
+            onClick={(e) => {
+              if (BRAND_CONFIG.announcement.ctaTarget.startsWith('#')) {
+                const el = document.querySelector(BRAND_CONFIG.announcement.ctaTarget);
+                if (el) {
+                  e.preventDefault();
+                  el.scrollIntoView({ behavior: 'smooth' });
+                }
+              }
+            }}
             className="inline-flex items-center gap-1 font-heading uppercase tracking-wider underline hover:text-[#D7FF3F] ml-1 shrink-0"
           >
             <span>{BRAND_CONFIG.announcement.ctaText}</span>

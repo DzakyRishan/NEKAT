@@ -19,7 +19,7 @@ export const BRAND_CONFIG = {
    * Jika masih kosong atau bernilai placeholder ('', 'PLACEHOLDER', atau dimulai dengan '628000'),
    * sistem secara otomatis mengaktifkan mode fallback salin pesan dan dialog panduan konfigurasi.
    */
-  WHATSAPP_NUMBER: '', // CONTOH PENGISIAN: '6281234567890' (Biarkan kosong jika belum siap)
+  WHATSAPP_NUMBER: '6282136073220', // Nomor WhatsApp tujuan konsultasi (082136073220)
 
   officialContact: {
     email: 'halo@nekatadventure.id', // Placeholder - konfirmasi saat peluncuran

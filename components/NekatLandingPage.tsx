@@ -67,25 +67,24 @@ export function NekatLandingPage({ data, user }: NekatLandingPageProps) {
     }
   };
 
+  // Scroll ke formulir konsultasi (#kontak) di bagian bawah halaman
+  const scrollToConsultForm = () => {
+    const el = document.querySelector('#kontak');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
   // Handler when user triggers consultation from navbar or footer
   const handleGeneralConsult = () => {
-    const message = buildConsultationMessage({ source: 'navbar' });
-    const { url, isConfigured } = getWhatsAppUrl(message);
-
-    if (isConfigured && url) {
-      window.open(url, '_blank', 'noopener,noreferrer');
-    } else {
-      setNoticeMessage(message);
-      setNoticeContext('Konsultasi Umum');
-      setNoticeModalOpen(true);
-    }
+    scrollToConsultForm();
   };
 
   // Handler when user triggers consultation on a specific package card or inside the modal
   const handlePackageConsult = (pkg: AdventurePackage) => {
     // Also sync the inquiry form at the bottom
     setPreselectedPackageName(pkg.name);
-    setPreselectedDestinationName(pkg.location);
+    const matchedDest =
+      data.destinations.find((d) => d.relatedPackageSlug === pkg.slug || d.region === pkg.region)?.name ?? '';
+    setPreselectedDestinationName(matchedDest);
 
     const message = buildConsultationMessage({
       source: 'package_card',
