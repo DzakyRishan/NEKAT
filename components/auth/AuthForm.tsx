@@ -1,17 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { signIn } from 'next-auth/react';
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
+} from 'firebase/auth';
+import { firebaseAuth, initFirebaseAnalytics } from '@/lib/firebase';
 import { Button } from '@/components/ui/Button';
 import { AlertCircle, ArrowLeft, LogIn, UserPlus } from 'lucide-react';
 
 interface AuthFormProps {
-  googleEnabled: boolean;
+  firebaseEnabled: boolean;
   callbackUrl: string;
   initialMode: 'login' | 'register';
   oauthError?: string;
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const inputClass = (hasError: boolean) =>
   `w-full bg-[#101114] border ${
@@ -29,7 +38,37 @@ function GoogleIcon() {
   );
 }
 
-export function AuthForm({ googleEnabled, callbackUrl, initialMode, oauthError }: AuthFormProps) {
+function mapFirebaseError(err: unknown): string {
+  const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code: unknown }).code) : '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Email atau password salah.';
+    case 'auth/email-already-in-use':
+      return 'Email sudah terdaftar. Silakan masuk.';
+    case 'auth/weak-password':
+      return 'Password terlalu lemah. Gunakan minimal 8 karakter.';
+    case 'auth/invalid-email':
+      return 'Format email tidak valid.';
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Login Google dibatalkan.';
+    case 'auth/popup-blocked':
+      return 'Popup login diblokir browser. Izinkan popup lalu coba lagi.';
+    case 'auth/operation-not-allowed':
+      return 'Metode login ini belum diaktifkan di Firebase Console (Authentication → Sign-in method).';
+    case 'auth/unauthorized-domain':
+      return 'Domain ini belum diizinkan di Firebase Console (Authentication → Settings → Authorized domains).';
+    case 'auth/too-many-requests':
+      return 'Terlalu banyak percobaan. Coba lagi beberapa saat lagi.';
+    default:
+      if (err instanceof Error && err.message) return err.message;
+      return 'Tidak dapat terhubung ke layanan autentikasi. Coba lagi.';
+  }
+}
+
+export function AuthForm({ firebaseEnabled, callbackUrl, initialMode, oauthError }: AuthFormProps) {
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [name, setName] = useState('');
@@ -41,47 +80,96 @@ export function AuthForm({ googleEnabled, callbackUrl, initialMode, oauthError }
   );
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    void initFirebaseAnalytics();
+  }, []);
+
   const switchMode = (next: 'login' | 'register') => {
     setMode(next);
     setErrors({});
     setFormError('');
   };
 
-  const loginWithCredentials = async () => {
-    const res = await signIn('credentials', { email, password, redirect: false });
-    if (!res || res.error) {
-      setFormError('Email atau password salah.');
-      return false;
+  const syncServerSession = async (idToken: string, displayName?: string) => {
+    const res = await fetch('/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken, name: displayName }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(json.error || 'Gagal menyimpan sesi login.');
     }
     router.push(callbackUrl);
     router.refresh();
-    return true;
+  };
+
+  const handleGoogleAuth = async () => {
+    if (!firebaseEnabled || !firebaseAuth) {
+      setFormError('Firebase belum dikonfigurasi di .env.local.');
+      return;
+    }
+    setErrors({});
+    setFormError('');
+    setLoading(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const cred = await signInWithPopup(firebaseAuth, provider);
+      const idToken = await cred.user.getIdToken();
+      await syncServerSession(idToken);
+    } catch (err) {
+      setFormError(mapFirebaseError(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
     setFormError('');
-    setLoading(true);
 
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const fieldErrors: Record<string, string> = {};
+
+    if (mode === 'register' && !cleanName) {
+      fieldErrors.name = 'Nama wajib diisi.';
+    }
+    if (!EMAIL_RE.test(cleanEmail)) {
+      fieldErrors.email = 'Format email tidak valid.';
+    }
+    if (mode === 'register' && password.length < 8) {
+      fieldErrors.password = 'Password minimal 8 karakter.';
+    } else if (mode === 'login' && !password) {
+      fieldErrors.password = 'Password wajib diisi.';
+    }
+
+    if (Object.keys(fieldErrors).length > 0) {
+      setErrors(fieldErrors);
+      return;
+    }
+
+    if (!firebaseEnabled || !firebaseAuth) {
+      setFormError('Firebase belum dikonfigurasi di .env.local.');
+      return;
+    }
+
+    setLoading(true);
     try {
       if (mode === 'register') {
-        const res = await fetch('/api/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, password }),
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          if (json.details) setErrors(json.details);
-          setFormError(json.error || 'Pendaftaran gagal. Coba lagi.');
-          return;
-        }
+        const cred = await createUserWithEmailAndPassword(firebaseAuth, cleanEmail, password);
+        await updateProfile(cred.user, { displayName: cleanName }).catch(() => {});
+        const idToken = await cred.user.getIdToken(true);
+        await syncServerSession(idToken, cleanName);
+      } else {
+        const cred = await signInWithEmailAndPassword(firebaseAuth, cleanEmail, password);
+        const idToken = await cred.user.getIdToken();
+        await syncServerSession(idToken);
       }
-      // Setelah daftar berhasil, langsung masuk dengan akun yang sama.
-      await loginWithCredentials();
-    } catch {
-      setFormError('Tidak dapat terhubung ke server. Coba lagi.');
+    } catch (err) {
+      setFormError(mapFirebaseError(err));
     } finally {
       setLoading(false);
     }
@@ -126,19 +214,19 @@ export function AuthForm({ googleEnabled, callbackUrl, initialMode, oauthError }
           ))}
         </div>
 
-        {/* Google */}
+        {/* Google via Firebase Auth */}
         <button
           type="button"
-          disabled={!googleEnabled || loading}
-          onClick={() => signIn('google', { redirectTo: callbackUrl })}
+          disabled={!firebaseEnabled || loading}
+          onClick={handleGoogleAuth}
           className="w-full inline-flex items-center justify-center gap-2 bg-white text-[#101114] font-semibold text-sm py-2.5 rounded-sm hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <GoogleIcon />
           {mode === 'login' ? 'Masuk dengan Google' : 'Daftar dengan Google'}
         </button>
-        {!googleEnabled && (
+        {!firebaseEnabled && (
           <p className="text-[11px] text-neutral-500 mt-1.5">
-            Login Google belum dikonfigurasi (AUTH_GOOGLE_ID di .env.local).
+            Firebase belum dikonfigurasi (NEXT_PUBLIC_FIREBASE_* di .env.local).
           </p>
         )}
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { auth, googleEnabled } from '@/lib/auth';
+import { auth, firebaseEnabled } from '@/lib/auth';
 import { AuthForm } from '@/components/auth/AuthForm';
 
 export const metadata: Metadata = { title: 'Masuk — NEKAT' };
@@ -27,7 +27,7 @@ export default async function LoginPage({
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-16 bg-[#101114]">
       <AuthForm
-        googleEnabled={googleEnabled}
+        firebaseEnabled={firebaseEnabled}
         callbackUrl={callbackUrl}
         initialMode={mode}
         oauthError={typeof params.error === 'string' ? params.error : undefined}

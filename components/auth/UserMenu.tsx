@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { signOut } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { signOut as firebaseSignOut } from 'firebase/auth';
+import { firebaseAuth } from '@/lib/firebase';
 import { LogIn, LogOut, ShieldCheck, ChevronDown } from 'lucide-react';
 import type { SessionUser } from '@/types';
 
@@ -13,6 +15,7 @@ interface UserMenuProps {
 
 /** Tombol "Masuk" (belum login) atau avatar + menu (sudah login). */
 export function UserMenu({ user, fullWidth = false }: UserMenuProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -29,6 +32,16 @@ export function UserMenu({ user, fullWidth = false }: UserMenuProps) {
       document.removeEventListener('keydown', esc);
     };
   }, [open]);
+
+  const handleSignOut = async () => {
+    setOpen(false);
+    if (firebaseAuth) {
+      await firebaseSignOut(firebaseAuth).catch(() => {});
+    }
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    router.push('/');
+    router.refresh();
+  };
 
   if (!user) {
     return (
@@ -89,7 +102,7 @@ export function UserMenu({ user, fullWidth = false }: UserMenuProps) {
           <button
             type="button"
             role="menuitem"
-            onClick={() => signOut({ redirectTo: '/' })}
+            onClick={handleSignOut}
             className="w-full flex items-center gap-2 px-3 py-2 text-sm text-[#F5F3EE] hover:bg-white/5"
           >
             <LogOut className="w-4 h-4 text-[#F02B35]" /> Keluar
