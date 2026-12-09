@@ -1,20 +1,22 @@
 'use client';
 
 import React, { useState } from 'react';
-import { InquiryFormData } from '@/types';
-import { ADVENTURE_PACKAGES } from '@/data/packages';
-import { INDONESIAN_DESTINATIONS } from '@/data/destinations';
+import { InquiryFormData, AdventurePackage, IndonesianDestination } from '@/types';
 import { buildConsultationMessage, getWhatsAppUrl } from '@/lib/whatsapp';
 import { Button } from './Button';
 import { MessageSquare, AlertCircle, CheckCircle, Send } from 'lucide-react';
 
 interface InquiryFormProps {
+  packages: AdventurePackage[];
+  destinations: IndonesianDestination[];
   onShowNoticeModal: (message: string, context: string) => void;
   initialPackage?: string;
   initialDestination?: string;
 }
 
 export const InquiryForm: React.FC<InquiryFormProps> = ({
+  packages,
+  destinations,
   onShowNoticeModal,
   initialPackage = '',
   initialDestination = '',
@@ -34,6 +36,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
@@ -70,33 +73,58 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
 
     setIsSubmitting(true);
+    setSubmitError('');
+    setSubmitSuccess(false);
 
+    // Buka tab kosong dulu (masih di dalam event klik) supaya tidak diblokir popup blocker,
+    // lalu isi URL WhatsApp setelah data tersimpan di database.
     const message = buildConsultationMessage({
       source: 'inquiry_form',
       packageName: formData.packageInterest,
       location: formData.destination,
       formData: formData,
     });
-
     const { url, isConfigured } = getWhatsAppUrl(message);
+    const waWindow = isConfigured && url ? window.open('', '_blank') : null;
 
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      // 1. Simpan ke tabel inquiries lewat POST /api/inquiries
+      const res = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const json = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        waWindow?.close();
+        if (res.status === 422 && json.details) {
+          setErrors(json.details);
+        } else {
+          setSubmitError(json.error || 'Gagal menyimpan formulir. Coba lagi.');
+        }
+        return;
+      }
+
+      // 2. Tersimpan: lanjutkan ke WhatsApp seperti sebelumnya
       setSubmitSuccess(true);
-
-      if (isConfigured && url) {
-        // Open WhatsApp directly
-        window.open(url, '_blank', 'noopener,noreferrer');
+      if (waWindow && url) {
+        waWindow.opener = null;
+        waWindow.location.href = url;
       } else {
-        // WhatsApp is placeholder, trigger notice modal with copy mechanism
         onShowNoticeModal(message, `Formulir: ${formData.packageInterest}`);
       }
-    }, 400);
+    } catch {
+      waWindow?.close();
+      setSubmitError('Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (
@@ -194,7 +222,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
           >
             <option value="">-- Pilih Paket Contoh / Minat Aktivitas --</option>
-            {ADVENTURE_PACKAGES.map((pkg) => (
+            {packages.map((pkg) => (
               <option key={pkg.id} value={pkg.name}>
                 {pkg.name} ({pkg.difficulty})
               </option>
@@ -223,7 +251,7 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
             } rounded-xs px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F02B35]`}
           >
             <option value="">-- Pilih Wilayah Destinasi --</option>
-            {INDONESIAN_DESTINATIONS.map((d) => (
+            {destinations.map((d) => (
               <option key={d.id} value={d.name}>
                 {d.name} ({d.terrainType.slice(0, 30)}...)
               </option>
@@ -351,10 +379,17 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
         </Button>
       </div>
 
+      {submitError && (
+        <div className="p-3 rounded-xs bg-red-950/40 border border-red-800 text-red-300 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          <span>{submitError}</span>
+        </div>
+      )}
+
       {submitSuccess && (
         <div className="p-3 rounded-xs bg-green-950/40 border border-green-800 text-green-300 text-xs flex items-center gap-2">
           <CheckCircle className="w-4 h-4 text-green-400 shrink-0" />
-          <span>Draf konsultasi Anda berhasil dipersiapkan. Silakan lanjutkan pesan di aplikasi WhatsApp atau gunakan draf yang muncul.</span>
+          <span>Konsultasi Anda sudah tersimpan. Silakan lanjutkan pesan di aplikasi WhatsApp atau gunakan draf yang muncul.</span>
         </div>
       )}
     </form>

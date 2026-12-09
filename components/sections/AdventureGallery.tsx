@@ -2,15 +2,17 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { GALLERY_ITEMS, GalleryItem } from '@/data/gallery';
+import { GalleryItem } from '@/types';
 import { SectionHeading } from '../ui/SectionHeading';
 import { Maximize2, MapPin } from 'lucide-react';
 
 interface AdventureGalleryProps {
+  items: GalleryItem[];
   onOpenLightbox: (index: number) => void;
 }
 
 export const AdventureGallery: React.FC<AdventureGalleryProps> = ({
+  items,
   onOpenLightbox,
 }) => {
   return (
@@ -26,7 +28,7 @@ export const AdventureGallery: React.FC<AdventureGalleryProps> = ({
 
         {/* Gallery Grid with Dynamic Asymmetric Layout */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {GALLERY_ITEMS.map((item, index) => (
+          {items.map((item, index) => (
             <div
               key={item.id}
               onClick={() => onOpenLightbox(index)}

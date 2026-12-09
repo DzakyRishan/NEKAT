@@ -2,7 +2,7 @@
 
 import React, { useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { GalleryItem } from '@/data/gallery';
+import { GalleryItem } from '@/types';
 import { X, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 
 interface ImageLightboxProps {

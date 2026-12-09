@@ -1,11 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
-import { FAQS_DATA } from '@/data/faqs';
+import { FAQItemData } from '@/types';
 import { SectionHeading } from '../ui/SectionHeading';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 
-export const FAQSection: React.FC = () => {
+interface FAQSectionProps {
+  faqs: FAQItemData[];
+}
+
+export const FAQSection: React.FC<FAQSectionProps> = ({ faqs }) => {
   const [openIds, setOpenIds] = useState<string[]>(['faq-1']);
 
   const toggleItem = (id: string) => {
@@ -28,7 +32,7 @@ export const FAQSection: React.FC = () => {
 
         {/* FAQ Accordion List */}
         <div className="space-y-3">
-          {FAQS_DATA.map((faq) => {
+          {faqs.map((faq) => {
             const isOpen = openIds.includes(faq.id);
             return (
               <div
