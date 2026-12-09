@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { ADVENTURE_PACKAGES } from '@/data/packages';
 import {
   AdventurePackage,
   ActivityCategoryId,
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react';
 
 interface FeaturedPackagesProps {
+  packages: AdventurePackage[];
   onOpenDetail: (pkg: AdventurePackage) => void;
   onDirectConsult: (pkg: AdventurePackage) => void;
   selectedCategoryFilter: ActivityCategoryId | 'all';
@@ -37,6 +37,7 @@ export const FeaturedPackages: React.FC<FeaturedPackagesProps> = ({
   onCategoryFilterChange,
   selectedRegionFilter,
   onRegionFilterChange,
+  packages,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | 'all'>('all');
@@ -72,7 +73,7 @@ export const FeaturedPackages: React.FC<FeaturedPackagesProps> = ({
 
   // Filtered packages
   const filteredPackages = useMemo(() => {
-    return ADVENTURE_PACKAGES.filter((pkg) => {
+    return packages.filter((pkg) => {
       // Category filter
       if (selectedCategoryFilter !== 'all' && pkg.activityCategory !== selectedCategoryFilter) {
         return false;
@@ -95,7 +96,7 @@ export const FeaturedPackages: React.FC<FeaturedPackagesProps> = ({
       }
       return true;
     });
-  }, [selectedCategoryFilter, selectedRegionFilter, selectedDifficulty, searchQuery]);
+  }, [packages, selectedCategoryFilter, selectedRegionFilter, selectedDifficulty, searchQuery]);
 
   const hasActiveFilters =
     selectedCategoryFilter !== 'all' ||

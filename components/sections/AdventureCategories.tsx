@@ -2,16 +2,17 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { ADVENTURE_CATEGORIES } from '@/data/categories';
-import { ActivityCategoryId } from '@/types';
+import { ActivityCategoryId, AdventureCategory } from '@/types';
 import { SectionHeading } from '../ui/SectionHeading';
 import { ArrowUpRight } from 'lucide-react';
 
 interface AdventureCategoriesProps {
+  categories: AdventureCategory[];
   onSelectCategory: (categoryId: ActivityCategoryId) => void;
 }
 
 export const AdventureCategories: React.FC<AdventureCategoriesProps> = ({
+  categories,
   onSelectCategory,
 }) => {
   return (
@@ -27,7 +28,7 @@ export const AdventureCategories: React.FC<AdventureCategoriesProps> = ({
 
         {/* Categories Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {ADVENTURE_CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <div
               key={cat.id}
               onClick={() => onSelectCategory(cat.id)}

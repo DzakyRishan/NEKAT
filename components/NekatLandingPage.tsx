@@ -22,11 +22,14 @@ import { PackageDetailModal } from '@/components/ui/PackageDetailModal';
 import { ImageLightbox } from '@/components/ui/ImageLightbox';
 import { WhatsAppNoticeModal } from '@/components/ui/WhatsAppNoticeModal';
 
-import { GALLERY_ITEMS } from '@/data/gallery';
-import { AdventurePackage, ActivityCategoryId, RegionId } from '@/types';
+import { AdventurePackage, ActivityCategoryId, RegionId, LandingData } from '@/types';
 import { buildConsultationMessage, getWhatsAppUrl } from '@/lib/whatsapp';
 
-export function NekatLandingPage() {
+interface NekatLandingPageProps {
+  data: LandingData;
+}
+
+export function NekatLandingPage({ data }: NekatLandingPageProps) {
   // Category & Region filter states
   const [selectedCategory, setSelectedCategory] = useState<ActivityCategoryId | 'all'>('all');
   const [selectedRegion, setSelectedRegion] = useState<RegionId | 'all'>('all');
@@ -137,10 +140,11 @@ export function NekatLandingPage() {
         <IntroSection />
 
         {/* 5. Adventure Categories */}
-        <AdventureCategories onSelectCategory={handleSelectCategory} />
+        <AdventureCategories categories={data.categories} onSelectCategory={handleSelectCategory} />
 
         {/* 6. Featured Adventure Packages & Interactive Filter */}
         <FeaturedPackages
+          packages={data.packages}
           onOpenDetail={(pkg) => setDetailModalPackage(pkg)}
           onDirectConsult={handlePackageConsult}
           selectedCategoryFilter={selectedCategory}
@@ -150,7 +154,7 @@ export function NekatLandingPage() {
         />
 
         {/* 7. Destination Explorer */}
-        <DestinationExplorer onSelectRegion={handleSelectRegion} />
+        <DestinationExplorer destinations={data.destinations} onSelectRegion={handleSelectRegion} />
 
         {/* 8. Why NEKAT / Brand Differentiators */}
         <WhyNekatSection />
@@ -163,6 +167,7 @@ export function NekatLandingPage() {
 
         {/* 11. Visual Adventure Gallery */}
         <AdventureGallery
+          items={data.gallery}
           onOpenLightbox={(index) => setLightboxIndex(index)}
         />
 
@@ -170,10 +175,12 @@ export function NekatLandingPage() {
         <TrustSection />
 
         {/* 13. FAQ Accordion */}
-        <FAQSection />
+        <FAQSection faqs={data.faqs} />
 
         {/* 14. Final CTA & Inquiry Form */}
         <FinalCTASection
+          packages={data.packages}
+          destinations={data.destinations}
           onShowNoticeModal={handleShowNotice}
           preselectedPackage={preselectedPackageName}
           preselectedDestination={preselectedDestinationName}
@@ -197,7 +204,7 @@ export function NekatLandingPage() {
 
       {/* Lightbox for Gallery */}
       <ImageLightbox
-        items={GALLERY_ITEMS}
+        items={data.gallery}
         currentIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onSelectIndex={(index) => setLightboxIndex(index)}

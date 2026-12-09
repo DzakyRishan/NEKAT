@@ -71,6 +71,26 @@ export interface FAQItemData {
   category?: string;
 }
 
+export interface GalleryItem {
+  id: string;
+  title: string;
+  location: string;
+  category: string;
+  imageUrl: string;
+  imageAlt: string;
+  aspect: 'wide' | 'tall' | 'square';
+  caption: string;
+}
+
+/** Semua data landing page yang dibaca dari PostgreSQL. */
+export interface LandingData {
+  packages: AdventurePackage[];
+  categories: AdventureCategory[];
+  destinations: IndonesianDestination[];
+  faqs: FAQItemData[];
+  gallery: GalleryItem[];
+}
+
 export interface InquiryFormData {
   name: string;
   whatsapp: string;

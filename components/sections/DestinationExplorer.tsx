@@ -2,16 +2,17 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { INDONESIAN_DESTINATIONS } from '@/data/destinations';
-import { RegionId } from '@/types';
+import { RegionId, IndonesianDestination } from '@/types';
 import { SectionHeading } from '../ui/SectionHeading';
 import { MapPin, ArrowRight } from 'lucide-react';
 
 interface DestinationExplorerProps {
+  destinations: IndonesianDestination[];
   onSelectRegion: (region: RegionId) => void;
 }
 
 export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
+  destinations,
   onSelectRegion,
 }) => {
   return (
@@ -27,7 +28,7 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
 
         {/* Geographic Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {INDONESIAN_DESTINATIONS.map((dest) => (
+          {destinations.map((dest) => (
             <div
               key={dest.id}
               className="group relative flex flex-col justify-between bg-[#101114] border border-[#2D323B] hover:border-[#FF6A24] rounded-sm overflow-hidden transition-all duration-300 shadow-md"
