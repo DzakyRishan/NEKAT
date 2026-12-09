@@ -1,15 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { InquiryFormData, AdventurePackage, IndonesianDestination } from '@/types';
+import { InquiryFormData, AdventurePackage, IndonesianDestination, SessionUser } from '@/types';
 import { buildConsultationMessage, getWhatsAppUrl } from '@/lib/whatsapp';
 import { Button } from './Button';
-import { MessageSquare, AlertCircle, CheckCircle, Send } from 'lucide-react';
+import { MessageSquare, AlertCircle, CheckCircle, Send, LogIn } from 'lucide-react';
+
+const LOGIN_URL = `/login?callbackUrl=${encodeURIComponent('/#kontak')}`;
 
 interface InquiryFormProps {
   packages: AdventurePackage[];
   destinations: IndonesianDestination[];
   onShowNoticeModal: (message: string, context: string) => void;
+  /** null = belum login: form tetap tampil, tapi kirim diarahkan ke halaman login. */
+  user: SessionUser | null;
   initialPackage?: string;
   initialDestination?: string;
 }
@@ -18,11 +22,12 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
   packages,
   destinations,
   onShowNoticeModal,
+  user,
   initialPackage = '',
   initialDestination = '',
 }) => {
   const [formData, setFormData] = useState<InquiryFormData>({
-    name: '',
+    name: user?.name ?? '',
     whatsapp: '',
     packageInterest: initialPackage,
     destination: initialDestination,
@@ -75,6 +80,10 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      window.location.href = LOGIN_URL;
+      return;
+    }
     if (!validate()) return;
 
     setIsSubmitting(true);
@@ -103,6 +112,11 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
 
       if (!res.ok) {
         waWindow?.close();
+        if (res.status === 401) {
+          // Sesi habis: minta login ulang.
+          window.location.href = LOGIN_URL;
+          return;
+        }
         if (res.status === 422 && json.details) {
           setErrors(json.details);
         } else {
@@ -372,10 +386,14 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
           variant="primary"
           size="lg"
           disabled={isSubmitting}
-          icon={isSubmitting ? undefined : <Send className="w-4 h-4" />}
+          icon={isSubmitting ? undefined : user ? <Send className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
           className="w-full sm:w-auto min-w-[220px]"
         >
-          {isSubmitting ? 'MEMPROSES...' : 'KIRIM KONSULTASI KE WHATSAPP'}
+          {isSubmitting
+            ? 'MEMPROSES...'
+            : user
+              ? 'KIRIM KONSULTASI KE WHATSAPP'
+              : 'MASUK UNTUK MENGIRIM'}
         </Button>
       </div>
 

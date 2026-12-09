@@ -3,13 +3,14 @@
 import React from 'react';
 import { SectionHeading } from '../ui/SectionHeading';
 import { InquiryForm } from '../ui/InquiryForm';
-import { AdventurePackage, IndonesianDestination } from '@/types';
+import { AdventurePackage, IndonesianDestination, SessionUser } from '@/types';
 import { MessageSquare, ShieldCheck, Clock, CheckCircle } from 'lucide-react';
 
 interface FinalCTASectionProps {
   packages: AdventurePackage[];
   destinations: IndonesianDestination[];
   onShowNoticeModal: (message: string, context: string) => void;
+  user: SessionUser | null;
   preselectedPackage?: string;
   preselectedDestination?: string;
 }
@@ -18,6 +19,7 @@ export const FinalCTASection: React.FC<FinalCTASectionProps> = ({
   packages,
   destinations,
   onShowNoticeModal,
+  user,
   preselectedPackage,
   preselectedDestination,
 }) => {
@@ -75,6 +77,7 @@ export const FinalCTASection: React.FC<FinalCTASectionProps> = ({
               packages={packages}
               destinations={destinations}
               onShowNoticeModal={onShowNoticeModal}
+              user={user}
               initialPackage={preselectedPackage}
               initialDestination={preselectedDestination}
             />

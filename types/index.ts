@@ -102,3 +102,12 @@ export interface InquiryFormData {
   notes?: string;
   consent: boolean;
 }
+
+/** User yang sedang login (dikirim dari server ke komponen client). */
+export interface SessionUser {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  role: 'user' | 'admin';
+}

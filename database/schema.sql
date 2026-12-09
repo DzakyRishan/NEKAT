@@ -5,6 +5,7 @@
 -- =====================================================================
 
 DROP TABLE IF EXISTS inquiries    CASCADE;
+DROP TABLE IF EXISTS users        CASCADE;
 DROP TABLE IF EXISTS gallery      CASCADE;
 DROP TABLE IF EXISTS faqs         CASCADE;
 DROP TABLE IF EXISTS destinations CASCADE;
@@ -104,10 +105,29 @@ CREATE TABLE gallery (
 );
 
 -- ---------------------------------------------------------------------
+-- Akun pengguna (login email/password atau Google)
+-- password_hash NULL untuk akun yang hanya login lewat Google.
+-- Jadikan admin: UPDATE users SET role = 'admin' WHERE email = '...';
+-- ---------------------------------------------------------------------
+CREATE TABLE users (
+  id            SERIAL PRIMARY KEY,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,   -- selalu disimpan huruf kecil
+  password_hash TEXT,
+  image         TEXT,
+  provider      TEXT NOT NULL DEFAULT 'credentials'
+                  CHECK (provider IN ('credentials', 'google')),
+  role          TEXT NOT NULL DEFAULT 'user'
+                  CHECK (role IN ('user', 'admin')),
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ---------------------------------------------------------------------
 -- Inquiry / formulir konsultasi dari pengunjung (data baru)
 -- ---------------------------------------------------------------------
 CREATE TABLE inquiries (
   id                SERIAL PRIMARY KEY,
+  user_id           INTEGER REFERENCES users (id) ON DELETE SET NULL,
   name              TEXT NOT NULL,
   whatsapp          TEXT NOT NULL,
   package_interest  TEXT NOT NULL,
