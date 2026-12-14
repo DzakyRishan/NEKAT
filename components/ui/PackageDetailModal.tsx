@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { AdventurePackage } from '@/types';
 import { DifficultyBadge } from './DifficultyBadge';
 import { Button } from './Button';
+import { ReviewsPanel } from './ReviewsPanel';
 import {
   X,
   MapPin,
@@ -225,6 +226,11 @@ export const PackageDetailModal: React.FC<PackageDetailModalProps> = ({
               </ul>
             </div>
           )}
+
+          {/* Ulasan & rating peserta (Firestore) */}
+          <div className="border-t border-[#2D323B] pt-5">
+            <ReviewsPanel packageSlug={packageData.slug} packageName={packageData.name} />
+          </div>
         </div>
 
         {/* Modal Footer with Price Status & CTA */}

@@ -1,5 +1,6 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
+import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 
 const firebaseConfig = {
@@ -25,6 +26,12 @@ export const firebaseApp: FirebaseApp | null = firebaseEnabled
 
 /** Instance Firebase Auth untuk login Google & Email/Password di browser. */
 export const firebaseAuth: Auth | null = firebaseApp ? getAuth(firebaseApp) : null;
+
+/** Cloud Firestore untuk menyimpan ulasan/rating paket (koleksi `reviews`). */
+export const firestore: Firestore | null = firebaseApp ? getFirestore(firebaseApp) : null;
+
+/** UID akun admin NEKAT. Dipakai untuk menampilkan tombol hapus; aturan asli ada di firestore.rules. */
+export const ADMIN_UID = '4UzKWCP6SIgZsh3Tu1R6PPb0KvH2';
 
 /** Inisialisasi Firebase Analytics hanya di browser yang mendukung. */
 export async function initFirebaseAnalytics(): Promise<Analytics | null> {

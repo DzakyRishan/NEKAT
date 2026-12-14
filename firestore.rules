@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// =====================================================================
+// Aturan keamanan Firestore NEKAT.
+// Tempel isi file ini di Firebase Console -> Firestore Database -> tab Rules,
+// lalu klik Publish. Ini yang benar-benar menjaga data, bukan tombol di UI.
+//
+// Koleksi `reviews`: ulasan/rating paket wisata.
+//   dokumen = { packageSlug, rating (1-5), comment, userId, author, createdAt }
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin NEKAT: boleh menghapus ulasan siapa pun.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == '4UzKWCP6SIgZsh3Tu1R6PPb0KvH2';
+    }
+
+    match /reviews/{reviewId} {
+      // Semua orang boleh membaca ulasan, termasuk yang belum login.
+      allow read: if true;
+
+      // Menulis ulasan: wajib login, atas nama sendiri, data valid,
+      // waktu dari server (tidak bisa dipalsukan lewat console).
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.author == (request.auth.token.name != null
+              ? request.auth.token.name
+              : request.auth.token.email)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 500
+        && request.resource.data.packageSlug is string
+        && request.resource.data.packageSlug.size() <= 120
+        && request.resource.data.createdAt == request.time;
+
+      // Hapus: hanya pemilik ulasan, atau admin.
+      allow delete: if request.auth != null
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      // Ulasan tidak boleh diedit setelah dikirim.
+      allow update: if false;
+    }
+  }
+}
