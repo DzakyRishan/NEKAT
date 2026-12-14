@@ -2,6 +2,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 interface SectionHeadingProps {
+  /** Tidak ditampilkan lagi (revisi: label merah di atas judul dihapus). Dibiarkan agar pemanggil lama tetap valid. */
   badge?: string;
   title: string;
   subtitle?: string;
@@ -11,7 +12,6 @@ interface SectionHeadingProps {
 }
 
 export const SectionHeading: React.FC<SectionHeadingProps> = ({
-  badge,
   title,
   subtitle,
   align = 'left',
@@ -26,21 +26,6 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
         className
       )}
     >
-      {badge && (
-        <div
-          className={cn(
-            'inline-flex items-center gap-2 px-3 py-1 text-xs font-heading font-semibold uppercase tracking-widest rounded-xs border',
-            align === 'center' ? 'mx-auto' : '',
-            light
-              ? 'bg-black/10 border-black/20 text-neutral-800'
-              : 'bg-[#F02B35]/15 border-[#F02B35]/40 text-[#F02B35]'
-          )}
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-[#F02B35]" />
-          <span>{badge}</span>
-        </div>
-      )}
-
       <h2
         className={cn(
           'text-3xl sm:text-4xl lg:text-5xl font-heading font-bold uppercase tracking-tight text-balance leading-[1.08]',

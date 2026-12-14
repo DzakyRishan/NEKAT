@@ -7,22 +7,22 @@ import { ShieldCheck, Compass, FileText, CheckCircle2, MessageCircle } from 'luc
 export const TrustSection: React.FC = () => {
   const trustPoints = [
     {
-      title: 'Transparansi Tanpa Klaim Kosong',
+      title: 'Informasi yang Transparan',
       icon: <ShieldCheck className="w-5 h-5 text-[#D7FF3F]" />,
       desc: 'Kami tidak memajang rating bintang palsu, testimoni karangan, atau sertifikasi yang belum diverifikasi. Semua informasi disajikan jujur sesuai kondisi lapangan terkini.',
     },
     {
-      title: 'Verifikasi Izin & Simaksi Resmi',
+      title: 'Izin Resmi & Terverifikasi',
       icon: <FileText className="w-5 h-5 text-[#FF6A24]" />,
       desc: 'Setiap kegiatan di kawasan konservasi nasional (seperti Gunung Rinjani atau Bromo Tengger) mengikuti kuota dan perizinan resmi pihak berwenang.',
     },
     {
-      title: 'Evaluasi Kebugaran Peserta',
+      title: 'Keselamatan adalah Prioritas',
       icon: <Compass className="w-5 h-5 text-[#F02B35]" />,
       desc: 'Kami tidak akan memaksakan kamu mengambil rute di luar batas kemampuan fisikmu. Kesesuaian fisik dan mitigasi adalah prioritas nomor satu kami.',
     },
     {
-      title: 'Komunikasi Langsung dengan Tim Operasional',
+      title: 'Konsultasi Langsung dengan Ahli',
       icon: <MessageCircle className="w-5 h-5 text-blue-400" />,
       desc: 'Pertanyaan teknis seputar kondisi rute, suhu, arus sungai, dan peralatan dijawab langsung oleh tim yang memahami medan petualangan.',
     },
@@ -34,7 +34,7 @@ export const TrustSection: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <SectionHeading
             badge="KOMITMEN TRANSPARANSI"
-            title="APA YANG PERLU KAMU TAHU SEBELUM BERANGKAT"
+            title="APA YANG PERLU KAMU TAHU SEBELUM BERANGKAT?"
             subtitle="Kami membangun reputasi di atas integritas dan keselamatan nyata. Inilah dasar kepercayaan yang kami pegang untuk setiap petualang NEKAT."
           />
         </div>

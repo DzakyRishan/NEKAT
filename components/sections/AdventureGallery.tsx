@@ -21,7 +21,7 @@ export const AdventureGallery: React.FC<AdventureGalleryProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <SectionHeading
             badge="VISUAL EXPEDITION ARCHIVE"
-            title="DOKUMENTASI VISUAL LAPANGAN"
+            title="POTRET PETUALANGAN"
             subtitle="Potret otentik bentang alam nusantara dan aksi para petualang di puncak, arus sungai liar, tebing kapur, dan ombak samudra."
           />
         </div>

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Mountain, Waves, Wind, Compass, Zap } from 'lucide-react';
+import { Mountain, Waves, Wind, Compass } from 'lucide-react';
 
 export const IntroSection: React.FC = () => {
   return (
@@ -11,11 +11,6 @@ export const IntroSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column: Big Editorial Statement */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xs bg-[#F02B35]/15 border border-[#F02B35]/40 text-[#F02B35] text-xs font-heading font-semibold uppercase tracking-widest">
-              <Zap className="w-3.5 h-3.5" />
-              <span>BRAND POSITIONING</span>
-            </div>
-
             <h2 className="text-3xl sm:text-5xl lg:text-6xl font-heading font-black uppercase tracking-tight text-white leading-[1.05] text-balance">
               INDONESIA BUKAN CUMA UNTUK DILIHAT.<br />
               <span className="text-[#F02B35]">INDONESIA UNTUK DIJELAJAHI.</span>
@@ -74,10 +69,7 @@ export const IntroSection: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
               
               <div className="absolute bottom-5 left-5 right-5 p-4 bg-[#101114]/90 border border-white/10 rounded-xs backdrop-blur-xs">
-                <span className="text-[10px] font-mono text-[#D7FF3F] uppercase tracking-wider block">
-                  FILOSOFI NEKAT
-                </span>
-                <p className="text-xs sm:text-sm font-heading font-semibold uppercase text-white mt-0.5">
+                <p className="text-xs sm:text-sm font-heading font-semibold uppercase text-white">
                   &ldquo;Batas bukan untuk ditakuti, tapi untuk dipahami lewat persiapan matang.&rdquo;
                 </p>
               </div>

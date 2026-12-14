@@ -46,7 +46,7 @@ export const BRAND_CONFIG = {
   },
 
   announcement: {
-    enabled: true,
+    enabled: false,
     badge: 'INFO PERJALANAN',
     text: 'Jadwal & kuota petualangan musim pendakian dan arus deras 2026/2027 dibuka untuk konsultasi.',
     ctaText: 'TANYA JADWAL',
