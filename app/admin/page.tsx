@@ -90,6 +90,12 @@ export default async function AdminPage({
               Inquiry Konsultasi<span className="text-[#F02B35]">.</span>
             </h1>
             <p className="text-sm text-neutral-400">Masuk sebagai {session.user.email}</p>
+            <a
+              href="/admin/paket"
+              className="inline-block mt-3 px-3 py-1.5 text-xs font-heading uppercase tracking-wider border border-[#D7FF3F]/60 text-[#D7FF3F] rounded-sm hover:bg-[#D7FF3F]/10"
+            >
+              Kelola paket →
+            </a>
           </div>
 
           <nav className="flex flex-wrap gap-2 text-xs font-heading uppercase tracking-wider">

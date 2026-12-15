@@ -49,20 +49,17 @@ export const Navbar: React.FC<NavbarProps> = ({ user }) => {
               e.preventDefault();
               handleNavClick('#beranda');
             }}
-            className="group flex items-center gap-2 focus:outline-none"
+            className="group flex items-center gap-2.5 focus:outline-none"
             aria-label="Kembali ke atas beranda NEKAT"
           >
-            <div className="w-8 h-8 rounded-xs bg-[#F02B35] flex items-center justify-center font-heading font-black text-white text-lg tracking-tighter group-hover:scale-105 transition-transform shadow-md shadow-[#F02B35]/30">
-              N
-            </div>
-            <div className="flex flex-col">
-              <span className="font-heading font-black tracking-tighter text-2xl sm:text-3xl text-white group-hover:text-[#F02B35] transition-colors leading-none">
-                NEKAT<span className="text-[#F02B35]">.</span>
-              </span>
-              <span className="text-[9px] font-heading font-semibold uppercase tracking-widest text-[#D7FF3F] leading-none mt-0.5">
-                INDONESIA ADVENTURE
-              </span>
-            </div>
+            <img
+              src="/images/nekat-logo.png"
+              alt="Logo NEKAT"
+              width={160}
+              height={96}
+              className="h-9 sm:h-11 w-auto group-hover:scale-105 transition-transform drop-shadow-md"
+            />
+            <span className="sr-only">NEKAT Indonesia Adventure</span>
           </a>
 
           {/* Desktop Navigation Links */}
