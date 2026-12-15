@@ -8,6 +8,7 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   updateProfile,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import { firebaseAuth, initFirebaseAnalytics } from '@/lib/firebase';
 import { Button } from '@/components/ui/Button';
@@ -79,6 +80,7 @@ export function AuthForm({ firebaseEnabled, callbackUrl, initialMode, oauthError
     oauthError ? 'Login Google gagal. Coba lagi atau pakai email.' : ''
   );
   const [loading, setLoading] = useState(false);
+  const [resetInfo, setResetInfo] = useState('');
 
   useEffect(() => {
     void initFirebaseAnalytics();
@@ -88,6 +90,38 @@ export function AuthForm({ firebaseEnabled, callbackUrl, initialMode, oauthError
     setMode(next);
     setErrors({});
     setFormError('');
+    setResetInfo('');
+  };
+
+  /** Kirim email reset password lewat Firebase. Pesan sukses dibuat sama untuk email terdaftar/tidak, supaya daftar akun tidak bocor. */
+  const handleForgotPassword = async () => {
+    setErrors({});
+    setFormError('');
+    setResetInfo('');
+    const cleanEmail = email.trim().toLowerCase();
+    if (!EMAIL_RE.test(cleanEmail)) {
+      setErrors({ email: 'Isi email akunmu dulu, lalu klik "Lupa password?" lagi.' });
+      return;
+    }
+    if (!firebaseEnabled || !firebaseAuth) {
+      setFormError('Firebase belum dikonfigurasi di .env.local.');
+      return;
+    }
+    setLoading(true);
+    try {
+      firebaseAuth.languageCode = 'id';
+      await sendPasswordResetEmail(firebaseAuth, cleanEmail);
+      setResetInfo(`Kalau ${cleanEmail} terdaftar, link reset password sudah dikirim. Cek inbox atau folder spam.`);
+    } catch (err) {
+      const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code: unknown }).code) : '';
+      if (code === 'auth/user-not-found') {
+        setResetInfo(`Kalau ${cleanEmail} terdaftar, link reset password sudah dikirim. Cek inbox atau folder spam.`);
+      } else {
+        setFormError(mapFirebaseError(err));
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const syncServerSession = async (idToken: string, displayName?: string) => {
@@ -277,7 +311,25 @@ export function AuthForm({ firebaseEnabled, callbackUrl, initialMode, oauthError
               placeholder={mode === 'register' ? 'Minimal 8 karakter' : ''}
             />
             {errors.password && <p className="text-[11px] text-[#F02B35] mt-1">{errors.password}</p>}
+            {mode === 'login' && (
+              <div className="text-right mt-1.5">
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={loading}
+                  className="text-[11px] text-neutral-400 hover:text-[#D7FF3F] hover:underline disabled:opacity-50"
+                >
+                  Lupa password?
+                </button>
+              </div>
+            )}
           </div>
+
+          {resetInfo && (
+            <div role="status" className="p-3 rounded-xs bg-green-950/40 border border-green-800 text-green-300 text-xs">
+              {resetInfo}
+            </div>
+          )}
 
           {formError && (
             <div className="p-3 rounded-xs bg-red-950/40 border border-red-800 text-red-300 text-xs flex items-center gap-2">
