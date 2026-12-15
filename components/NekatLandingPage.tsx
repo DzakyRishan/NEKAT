@@ -15,6 +15,7 @@ import { SafetySection } from '@/components/sections/SafetySection';
 import { HowItWorksSection } from '@/components/sections/HowItWorksSection';
 import { AdventureGallery } from '@/components/sections/AdventureGallery';
 import { TrustSection } from '@/components/sections/TrustSection';
+import { TestimonialSection } from '@/components/sections/TestimonialSection';
 import { FAQSection } from '@/components/sections/FAQSection';
 import { FinalCTASection } from '@/components/sections/FinalCTASection';
 
@@ -174,6 +175,9 @@ export function NekatLandingPage({ data, user }: NekatLandingPageProps) {
 
         {/* 12. Trust-Building Section (Non-testimonial honest principles) */}
         <TrustSection />
+
+        {/* 12b. Ulasan peserta (Firestore) */}
+        <TestimonialSection packages={data.packages} />
 
         {/* 13. FAQ Accordion */}
         <FAQSection faqs={data.faqs} />

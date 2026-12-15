@@ -3,10 +3,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { firebaseAuth, firebaseEnabled, ADMIN_UID } from '@/lib/firebase';
-import { watchReviews, addReview, deleteReview, type Review } from '@/lib/reviews';
+import {
+  watchReviews,
+  addReview,
+  deleteReview,
+  COMMENT_MIN,
+  COMMENT_MAX,
+  type Review,
+} from '@/lib/reviews';
 import { StarRating } from './StarRating';
+import { ReviewAvatar } from './ReviewAvatar';
 import { Button } from './Button';
-import { MessageSquare, Trash2, AlertCircle, LogIn } from 'lucide-react';
+import { MessageSquare, Trash2, AlertCircle, LogIn, CheckCircle2 } from 'lucide-react';
 
 interface ReviewsPanelProps {
   packageSlug: string;
@@ -25,7 +33,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({ packageSlug, package
   const [user, setUser] = useState<User | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(firebaseEnabled);
-  const [loadError, setLoadError] = useState(firebaseEnabled ? '' : 'Firestore belum dikonfigurasi.');
+  const [loadError, setLoadError] = useState(firebaseEnabled ? '' : 'Ulasan belum aktif.');
 
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -44,9 +52,11 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({ packageSlug, package
       (rows) => {
         setReviews(rows);
         setLoading(false);
+        setLoadError('');
       },
       (err) => {
-        setLoadError(err.message);
+        console.error('[reviews] gagal memuat:', err);
+        setLoadError('Ulasan belum bisa dimuat. Coba muat ulang halaman.');
         setLoading(false);
       }
     );
@@ -61,6 +71,7 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({ packageSlug, package
 
   const isAdmin = user?.uid === ADMIN_UID;
   const alreadyReviewed = user ? reviews.some((r) => r.userId === user.uid) : false;
+  const commentLen = comment.trim().length;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,23 +84,18 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({ packageSlug, package
       setFormError('Pilih bintang dulu (1-5).');
       return;
     }
+    if (commentLen < COMMENT_MIN) {
+      setFormError(`Tulis ulasan minimal ${COMMENT_MIN} karakter.`);
+      return;
+    }
     setSubmitting(true);
     try {
-      await addReview({
-        packageSlug,
-        rating,
-        comment,
-        userId: user.uid,
-        author: user.displayName || user.email || 'Anonim',
-      });
+      await addReview(user, { packageSlug, rating, comment });
       setRating(0);
       setComment('');
     } catch (err) {
-      setFormError(
-        err instanceof Error && err.message.includes('permission')
-          ? 'Ditolak aturan keamanan. Pastikan kamu sudah login.'
-          : 'Gagal mengirim ulasan. Coba lagi.'
-      );
+      console.error('[reviews] gagal kirim:', err);
+      setFormError('Gagal mengirim ulasan. Pastikan kamu sudah login, lalu coba lagi.');
     } finally {
       setSubmitting(false);
     }
@@ -98,7 +104,8 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({ packageSlug, package
   const handleDelete = async (id: string) => {
     try {
       await deleteReview(id);
-    } catch {
+    } catch (err) {
+      console.error('[reviews] gagal hapus:', err);
       setFormError('Gagal menghapus ulasan.');
     }
   };
@@ -130,15 +137,23 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({ packageSlug, package
             <span className="text-xs text-neutral-300">Beri rating untuk {packageName}:</span>
             <StarRating value={rating} onChange={setRating} size={22} />
           </div>
-          <textarea
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            rows={2}
-            maxLength={500}
-            placeholder={user ? 'Ceritakan pengalamanmu (opsional)' : 'Masuk dulu untuk menulis ulasan'}
-            disabled={!user}
-            className="w-full bg-[#17191E] border border-[#2D323B] rounded-xs px-3 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#F02B35] disabled:opacity-60"
-          />
+          <div>
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={2}
+              maxLength={COMMENT_MAX}
+              placeholder={user ? 'Ceritakan pengalamanmu (wajib)' : 'Masuk dulu untuk menulis ulasan'}
+              disabled={!user}
+              className="w-full bg-[#17191E] border border-[#2D323B] rounded-xs px-3 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#F02B35] disabled:opacity-60"
+            />
+            {user && (
+              <p className="text-[11px] text-neutral-500 mt-1 text-right">
+                {commentLen}/{COMMENT_MAX}
+                {commentLen > 0 && commentLen < COMMENT_MIN ? ` (minimal ${COMMENT_MIN})` : ''}
+              </p>
+            )}
+          </div>
           {formError && (
             <p className="text-[11px] text-[#F02B35] flex items-center gap-1">
               <AlertCircle className="w-3 h-3" /> {formError}
@@ -160,31 +175,39 @@ export const ReviewsPanel: React.FC<ReviewsPanelProps> = ({ packageSlug, package
       {loading ? (
         <p className="text-xs text-neutral-500">Memuat ulasan...</p>
       ) : loadError ? (
-        <p className="text-xs text-[#F02B35]">{loadError}</p>
+        <p className="text-xs text-neutral-500">{loadError}</p>
       ) : (
         <ul className="space-y-3">
           {reviews.map((r) => (
             <li key={r.id} className="p-3 rounded-xs bg-[#101114] border border-white/5">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-white">{r.author}</span>
-                    <StarRating value={r.rating} size={13} />
+                <div className="flex items-start gap-2.5">
+                  <ReviewAvatar name={r.author} photo={r.authorPhoto} size={34} />
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold text-white">{r.author}</span>
+                      <span className="inline-flex items-center gap-0.5 text-[10px] text-[#D7FF3F]">
+                        <CheckCircle2 className="w-3 h-3" /> Akun terverifikasi
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <StarRating value={r.rating} size={13} />
+                      <span className="text-[11px] text-neutral-500">{formatDate(r.createdAt)}</span>
+                    </div>
                   </div>
-                  <span className="text-[11px] text-neutral-500">{formatDate(r.createdAt)}</span>
                 </div>
                 {(isAdmin || user?.uid === r.userId) && (
                   <button
                     type="button"
                     onClick={() => handleDelete(r.id)}
                     aria-label="Hapus ulasan"
-                    className="p-1.5 text-neutral-500 hover:text-[#F02B35] transition-colors"
+                    className="p-1.5 text-neutral-500 hover:text-[#F02B35] transition-colors shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
               </div>
-              {r.comment && <p className="text-xs text-neutral-300 mt-1.5 whitespace-pre-line">{r.comment}</p>}
+              {r.comment && <p className="text-xs text-neutral-300 mt-2 whitespace-pre-line">{r.comment}</p>}
             </li>
           ))}
         </ul>
