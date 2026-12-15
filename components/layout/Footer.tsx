@@ -33,13 +33,15 @@ export const Footer: React.FC<FooterProps> = ({ onDirectConsult }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[#2D323B]/60">
           {/* Col 1 & 2: Brand Identity */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xs bg-[#F02B35] flex items-center justify-center font-heading font-black text-white text-lg">
-                N
-              </div>
-              <span className="font-heading font-black tracking-tight text-3xl text-white">
-                NEKAT<span className="text-[#F02B35]">.</span>
-              </span>
+            <div className="flex items-center">
+              <img
+                src="/images/nekat-logo.png"
+                alt="Logo NEKAT"
+                width={200}
+                height={120}
+                className="h-12 w-auto"
+              />
+              <span className="sr-only">NEKAT</span>
             </div>
 
             <p className="text-sm text-neutral-400 max-w-sm leading-relaxed">
