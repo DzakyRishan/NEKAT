@@ -9,7 +9,6 @@ import {
   ArrowUp,
   MessageSquare,
   Instagram,
-  Youtube,
   ShieldCheck,
   MapPin,
   Mail,
@@ -170,15 +169,6 @@ export const Footer: React.FC<FooterProps> = ({ onDirectConsult }) => {
                 >
                   <Instagram className="w-4 h-4" />
                   <span>{BRAND_CONFIG.socialMedia.instagram.handle}</span>
-                </a>
-                <a
-                  href={BRAND_CONFIG.socialMedia.youtube.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="YouTube NEKAT"
-                  className="p-2 rounded-xs bg-[#17191E] hover:bg-[#F02B35] text-neutral-300 hover:text-white transition-colors border border-[#2D323B]"
-                >
-                  <Youtube className="w-4 h-4" />
                 </a>
               </div>
             </div>
