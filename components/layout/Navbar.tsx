@@ -2,17 +2,17 @@
 
 import React, { useState, useEffect } from 'react';
 import { BRAND_CONFIG } from '@/config/brand';
-import { Button } from '../ui/Button';
-import { Menu, X, ArrowUpRight, Compass } from 'lucide-react';
+import { Menu, X, Compass } from 'lucide-react';
 import { UserMenu } from '../auth/UserMenu';
 import type { SessionUser } from '@/types';
 
 interface NavbarProps {
-  onDirectConsult: () => void;
+  /** Tidak dipakai lagi sejak tombol "Konsultasi Petualangan" di navbar dihapus. */
+  onDirectConsult?: () => void;
   user: SessionUser | null;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onDirectConsult, user }) => {
+export const Navbar: React.FC<NavbarProps> = ({ user }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -87,15 +87,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onDirectConsult, user }) => {
             <div className="hidden sm:block">
               <UserMenu user={user} />
             </div>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={onDirectConsult}
-              icon={<ArrowUpRight className="w-4 h-4" />}
-              className="hidden sm:inline-flex text-xs"
-            >
-              KONSULTASI PETUALANGAN
-            </Button>
 
             {/* Mobile Hamburger Button */}
             <button
@@ -130,20 +121,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onDirectConsult, user }) => {
               ))}
             </nav>
 
-            <div className="mt-5 px-4 pt-4 border-t border-[#2D323B]/60 space-y-3">
+            <div className="mt-5 px-4 pt-4 border-t border-[#2D323B]/60">
               <UserMenu user={user} fullWidth />
-              <Button
-                variant="primary"
-                size="md"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onDirectConsult();
-                }}
-                icon={<ArrowUpRight className="w-4 h-4" />}
-                className="w-full text-xs"
-              >
-                KONSULTASI PETUALANGAN
-              </Button>
             </div>
           </div>
         )}

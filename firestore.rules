@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// =====================================================================
+// Aturan keamanan Firestore NEKAT.
+// Tempel isi file ini di Firebase Console -> Firestore Database -> tab Rules,
+// lalu klik Publish. Ini yang benar-benar menjaga data, bukan tombol di UI.
+//
+// Koleksi `reviews`: ulasan/rating paket wisata.
+//   ID dokumen = <UID akun>_<slug paket>  (1 akun = 1 ulasan per paket)
+//   isi = { packageSlug, rating (1-5), comment (10-500 huruf),
+//           userId, author, authorPhoto, createdAt }
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin NEKAT: boleh menghapus ulasan siapa pun.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == '4UzKWCP6SIgZsh3Tu1R6PPb0KvH2';
+    }
+
+    match /reviews/{reviewId} {
+      // Semua orang boleh membaca ulasan, termasuk yang belum login.
+      allow read: if true;
+
+      // Menulis ulasan baru:
+      // - wajib login, atas nama sendiri;
+      // - ID dokumen harus <UID>_<slug>, jadi akun yang sama tidak bisa
+      //   mengulas paket yang sama dua kali (menulis ulang = update, ditolak);
+      // - nama & foto harus sama dengan akun yang login (tidak bisa dipalsukan);
+      // - bintang 1-5, komentar wajib 10-500 huruf;
+      // - waktu dari server (tanggal palsu lewat console ditolak).
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && reviewId == request.auth.uid + '_' + request.resource.data.packageSlug
+        && request.resource.data.author
+             == request.auth.token.get('name', request.auth.token.get('email', ''))
+        && request.resource.data.authorPhoto
+             == request.auth.token.get('picture', null)
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() >= 10
+        && request.resource.data.comment.size() <= 500
+        && request.resource.data.packageSlug is string
+        && request.resource.data.packageSlug.size() <= 120
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(
+             ['packageSlug', 'rating', 'comment', 'userId', 'author', 'authorPhoto', 'createdAt']);
+
+      // Ulasan tidak bisa diedit setelah dikirim.
+      allow update: if false;
+
+      // Hapus: hanya pemilik ulasan, atau admin.
+      allow delete: if request.auth != null
+        && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+  }
+}

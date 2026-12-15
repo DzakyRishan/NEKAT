@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { BRAND_CONFIG } from '@/config/brand';
+import { PHOTO_CREDITS } from '@/config/photo-credits';
 import { Button } from '../ui/Button';
 import {
   Compass,
@@ -155,7 +156,7 @@ export const Footer: React.FC<FooterProps> = ({ onDirectConsult }) => {
 
             <div className="pt-2">
               <span className="block text-[11px] font-heading uppercase tracking-wider text-neutral-500 mb-2">
-                Media Sosial (Placeholder):
+                Ikuti Kami
               </span>
               <div className="flex items-center gap-2">
                 <a
@@ -163,9 +164,10 @@ export const Footer: React.FC<FooterProps> = ({ onDirectConsult }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram NEKAT"
-                  className="p-2 rounded-xs bg-[#17191E] hover:bg-[#F02B35] text-neutral-300 hover:text-white transition-colors border border-[#2D323B]"
+                  className="inline-flex items-center gap-2 px-2.5 py-2 rounded-xs bg-[#17191E] hover:bg-[#F02B35] text-neutral-300 hover:text-white transition-colors border border-[#2D323B] text-xs"
                 >
                   <Instagram className="w-4 h-4" />
+                  <span>{BRAND_CONFIG.socialMedia.instagram.handle}</span>
                 </a>
                 <a
                   href={BRAND_CONFIG.socialMedia.youtube.url}
@@ -180,6 +182,28 @@ export const Footer: React.FC<FooterProps> = ({ onDirectConsult }) => {
             </div>
           </div>
         </div>
+
+        {/* Kredit foto (wajib untuk lisensi Creative Commons) */}
+        <details className="pt-6 text-[11px] text-neutral-500">
+          <summary className="cursor-pointer select-none hover:text-neutral-300 transition-colors">
+            Kredit foto
+          </summary>
+          <ul className="mt-2 space-y-1">
+            {PHOTO_CREDITS.map((c) => (
+              <li key={c.sourceUrl}>
+                {c.subject}: foto oleh{' '}
+                <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+                  {c.author}
+                </a>{' '}
+                via Wikimedia Commons, lisensi{' '}
+                <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+                  {c.license}
+                </a>
+                .
+              </li>
+            ))}
+          </ul>
+        </details>
 
         {/* Bottom Bar: Copyright & Scroll to Top */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">

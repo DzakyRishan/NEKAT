@@ -42,7 +42,7 @@ export const HowItWorksSection: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
           <SectionHeading
             badge="ALUR KONSULTASI & PERJALANAN"
-            title="BAGAIMANA EKSPEDISIMU DIMULAI"
+            title="BAGAIMANA EKSPEDISIMU DIMULAI?"
             subtitle="Kami memastikan alur pemesanan jelas, transparan, dan terverifikasi secara operasional sebelum kamu menginjakkan kaki di medan ekstrem."
           />
         </div>
