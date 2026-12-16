@@ -22,7 +22,7 @@ export default async function EditPackagePage({
   const error = typeof sp.error === 'string' ? sp.error : undefined;
 
   const [rows, categories] = await Promise.all([
-    query(`SELECT ${PACKAGE_COLUMNS}, sort_order AS "sortOrder" FROM packages WHERE id = $1`, [id]) as Promise<PackageRow[]>,
+    query(`SELECT ${PACKAGE_COLUMNS}, booking_count AS "bookingCountRaw", sort_order AS "sortOrder" FROM packages WHERE id = $1`, [id]) as Promise<PackageRow[]>,
     getCategories() as Promise<{ id: string; name: string }[]>,
   ]);
   if (rows.length === 0) notFound();

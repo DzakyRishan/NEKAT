@@ -39,6 +39,7 @@ export interface AdventurePackage {
   imageUrl: string;
   imageAlt: string;
   featured: boolean;
+  bookingCount?: number;
 }
 
 export interface AdventureCategory {

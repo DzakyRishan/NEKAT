@@ -70,6 +70,7 @@ async function readPackageForm(formData) {
     imageUrl: text(formData, 'imageUrl'),
     imageAlt: text(formData, 'imageAlt'),
     featured: formData.get('featured') === 'on',
+    bookingCount: Math.max(0, Number.parseInt(text(formData, 'bookingCount'), 10) || 45),
     sortOrder: Number.parseInt(text(formData, 'sortOrder'), 10) || 0,
     priceFrom: null,
   };
@@ -101,13 +102,13 @@ async function readPackageForm(formData) {
   return p;
 }
 
-/** Nilai kolom dalam urutan $2..$22 (sama untuk INSERT dan UPDATE). */
+/** Nilai kolom dalam urutan $2..$23 (sama untuk INSERT dan UPDATE). */
 function packageValues(p) {
   return [
     p.name, p.location, p.region, p.activityCategory, p.difficulty, p.duration,
     p.priceFrom, p.priceNote, p.shortDescription, p.longDescription, p.highlights,
     p.fitnessRequirement, p.includedItems, p.excludedItems, p.preparation, p.safetyNotes,
-    p.operationalNotice, p.imageUrl, p.imageAlt, p.featured, p.sortOrder,
+    p.operationalNotice, p.imageUrl, p.imageAlt, p.featured, p.bookingCount, p.sortOrder,
   ];
 }
 
@@ -135,9 +136,9 @@ export async function createPackage(formData) {
          id, slug, name, location, region, activity_category, difficulty, duration,
          price_from, price_note, short_description, long_description, highlights,
          fitness_requirement, included_items, excluded_items, preparation, safety_notes,
-         operational_notice, image_url, image_alt, featured, sort_order
+         operational_notice, image_url, image_alt, featured, booking_count, sort_order
        ) VALUES (
-         $1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22
+         $1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23
        )`,
       [p.slug, ...packageValues(p)]
     );
@@ -164,7 +165,7 @@ export async function updatePackage(formData) {
          long_description = $11, highlights = $12, fitness_requirement = $13,
          included_items = $14, excluded_items = $15, preparation = $16, safety_notes = $17,
          operational_notice = $18, image_url = $19, image_alt = $20, featured = $21,
-         sort_order = $22, updated_at = NOW()
+         booking_count = $22, sort_order = $23, updated_at = NOW()
        WHERE id = $1
        RETURNING id`,
       [id, ...packageValues(p)]

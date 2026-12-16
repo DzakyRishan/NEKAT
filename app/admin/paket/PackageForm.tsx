@@ -26,6 +26,7 @@ export interface PackageRow {
   imageUrl: string;
   imageAlt: string;
   featured: boolean;
+  bookingCountRaw?: number;
   sortOrder: number;
 }
 
@@ -115,6 +116,9 @@ export function PackageForm({ categories, pkg, error }: Props) {
         </Field>
         <Field name="priceNote" title="Catatan harga">
           <input id="priceNote" name="priceNote" placeholder="per orang, min. 4 peserta" defaultValue={pkg?.priceNote ?? ''} className={input} />
+        </Field>
+        <Field name="bookingCount" title="Jumlah pemesan (awal)" hint="Ditambah otomatis dengan inquiry masuk.">
+          <input id="bookingCount" name="bookingCount" type="number" min={0} step={1} defaultValue={pkg?.bookingCountRaw ?? 45} className={input} />
         </Field>
         <Field name="sortOrder" title="Urutan tampil" hint="Angka kecil tampil lebih dulu.">
           <input id="sortOrder" name="sortOrder" type="number" step={1} defaultValue={pkg?.sortOrder ?? 0} className={input} />
