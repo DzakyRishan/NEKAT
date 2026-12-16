@@ -17,6 +17,7 @@ import {
   Luggage,
   MessageSquare,
   AlertTriangle,
+  Flame,
 } from 'lucide-react';
 
 interface PackageDetailModalProps {
@@ -93,6 +94,12 @@ export const PackageDetailModal: React.FC<PackageDetailModalProps> = ({
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-heading uppercase tracking-wider bg-black/60 border border-white/15 text-neutral-300 rounded-xs backdrop-blur-xs">
                 <Clock className="w-3.5 h-3.5 text-[#FF6A24]" />
                 {packageData.duration}
+              </span>
+            )}
+            {typeof packageData.bookingCount === 'number' && packageData.bookingCount > 0 && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-heading font-semibold uppercase tracking-wider bg-[#F02B35]/90 border border-[#F02B35] text-white rounded-xs backdrop-blur-xs">
+                <Flame className="w-3.5 h-3.5 text-[#D7FF3F]" />
+                {packageData.bookingCount}+ sudah memesan
               </span>
             )}
           </div>

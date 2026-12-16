@@ -18,6 +18,8 @@ import {
   Layers,
   ChevronDown,
   X,
+  Flame,
+  Users,
 } from 'lucide-react';
 
 interface FeaturedPackagesProps {
@@ -42,6 +44,7 @@ export const FeaturedPackages: React.FC<FeaturedPackagesProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | 'all'>('all');
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [viewMode, setViewMode] = useState<'popular' | 'all'>('popular');
 
   // Categories config
   const categoryOptions: { label: string; value: ActivityCategoryId | 'all' }[] = [
@@ -104,6 +107,27 @@ export const FeaturedPackages: React.FC<FeaturedPackagesProps> = ({
     selectedDifficulty !== 'all' ||
     searchQuery.trim().length > 0;
 
+  // Urutkan berdasarkan jumlah pemesan terbanyak (paling disukai pengunjung)
+  const sortedFilteredPackages = useMemo(() => {
+    return [...filteredPackages].sort(
+      (a, b) => (b.bookingCount ?? 0) - (a.bookingCount ?? 0)
+    );
+  }, [filteredPackages]);
+
+  // Saat tidak ada filter aktif & mode 'popular', tampilkan paket yang paling disukai pengunjung saja
+  const popularPackages = useMemo(() => {
+    const featuredOnly = sortedFilteredPackages.filter((p) => p.featured);
+    return featuredOnly.length > 0 ? featuredOnly : sortedFilteredPackages.slice(0, 6);
+  }, [sortedFilteredPackages]);
+
+  const displayedPackages =
+    !hasActiveFilters && viewMode === 'popular' ? popularPackages : sortedFilteredPackages;
+
+  const totalBookings = useMemo(
+    () => packages.reduce((sum, p) => sum + (p.bookingCount ?? 0), 0),
+    [packages]
+  );
+
   const resetAllFilters = () => {
     onCategoryFilterChange('all');
     onRegionFilterChange('all');
@@ -118,15 +142,51 @@ export const FeaturedPackages: React.FC<FeaturedPackagesProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <SectionHeading
             badge="FEATURED ADVENTURES"
-            title="BERANI SAMPAI BATAS MANA?"
-            subtitle="Pilih tantanganmu. Temukan sudut Indonesia yang belum pernah kamu rasakan."
+            title="AKTIVITAS PALING DISUKAI PENGUNJUNG"
+            subtitle="Kurasi petualangan favorit dengan peminat tertinggi. Pilih wilayah atau kategori untuk menjelajahi seluruh ekspedisi Nusantara."
           />
 
-          <div className="text-xs text-neutral-400 bg-[#17191E] border border-[#2D323B] p-3 rounded-xs max-w-sm">
-            <span className="font-semibold text-[#D7FF3F] block font-heading uppercase">
-              Catatan Validasi Lapangan:
+          <div className="text-xs text-neutral-300 bg-[#17191E] border border-[#2D323B] p-3.5 rounded-xs max-w-sm space-y-1">
+            <span className="font-semibold text-[#D7FF3F] flex items-center gap-1.5 font-heading uppercase">
+              <Users className="w-3.5 h-3.5 text-[#D7FF3F]" />
+              {totalBookings.toLocaleString('id-ID')}+ Petualang Memesan
             </span>
-            Seluruh paket merupakan contoh kurasi rute destinasi nyata. Detail harga & izin dikonfirmasi bersama tim operasional.
+            <p className="text-neutral-400">
+              Menampilkan paket terpopuler pilihan pengunjung NEKAT. Detail jadwal & kuota lapangan dikonfirmasi bersama tim operasional.
+            </p>
+          </div>
+        </div>
+
+        {/* Mode Tampilan: Favorit Pengunjung vs Semua Paket */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div className="inline-flex p-1 bg-[#17191E] border border-[#2D323B] rounded-sm">
+            <button
+              type="button"
+              onClick={() => {
+                resetAllFilters();
+                setViewMode('popular');
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-heading font-bold uppercase tracking-wider rounded-xs transition-colors ${
+                !hasActiveFilters && viewMode === 'popular'
+                  ? 'bg-[#F02B35] text-white shadow-md shadow-[#F02B35]/20'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5" />
+              Disukai Pengunjung ({popularPackages.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('all')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-heading font-bold uppercase tracking-wider rounded-xs transition-colors ${
+                hasActiveFilters || viewMode === 'all'
+                  ? 'bg-[#F02B35] text-white shadow-md shadow-[#F02B35]/20'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              Semua Paket ({packages.length})
+            </button>
           </div>
         </div>
 
@@ -266,10 +326,21 @@ export const FeaturedPackages: React.FC<FeaturedPackagesProps> = ({
         {/* Results Counter */}
         <div className="flex items-center justify-between text-xs text-neutral-400 mb-6">
           <div className="flex items-center gap-1.5">
-            <Layers className="w-4 h-4 text-[#D7FF3F]" />
-            <span>
-              Menampilkan <strong className="text-white font-mono">{filteredPackages.length}</strong> paket petualangan
-            </span>
+            {!hasActiveFilters && viewMode === 'popular' ? (
+              <>
+                <Flame className="w-4 h-4 text-[#FF6A24]" />
+                <span>
+                  Menampilkan <strong className="text-white font-mono">{displayedPackages.length}</strong> aktivitas paling disukai pengunjung (dari {packages.length} paket)
+                </span>
+              </>
+            ) : (
+              <>
+                <Layers className="w-4 h-4 text-[#D7FF3F]" />
+                <span>
+                  Menampilkan <strong className="text-white font-mono">{displayedPackages.length}</strong> paket petualangan
+                </span>
+              </>
+            )}
           </div>
           {hasActiveFilters && (
             <span className="text-[11px] text-[#FF6A24] font-heading uppercase">
@@ -279,17 +350,34 @@ export const FeaturedPackages: React.FC<FeaturedPackagesProps> = ({
         </div>
 
         {/* Packages Cards Grid or Empty State */}
-        {filteredPackages.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {filteredPackages.map((pkg) => (
-              <AdventureCard
-                key={pkg.id}
-                packageData={pkg}
-                onOpenDetail={onOpenDetail}
-                onDirectConsult={onDirectConsult}
-              />
-            ))}
-          </div>
+        {displayedPackages.length > 0 ? (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              {displayedPackages.map((pkg) => (
+                <AdventureCard
+                  key={pkg.id}
+                  packageData={pkg}
+                  onOpenDetail={onOpenDetail}
+                  onDirectConsult={onDirectConsult}
+                />
+              ))}
+            </div>
+
+            {!hasActiveFilters && packages.length > popularPackages.length && (
+              <div className="mt-10 text-center">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => setViewMode(viewMode === 'popular' ? 'all' : 'popular')}
+                  icon={viewMode === 'popular' ? <Layers className="w-4 h-4" /> : <Flame className="w-4 h-4" />}
+                >
+                  {viewMode === 'popular'
+                    ? `LIHAT SEMUA ${packages.length} PAKET DI 6 WILAYAH`
+                    : `TAMPILKAN ${popularPackages.length} PAKET FAVORIT PENGUNJUNG SAJA`}
+                </Button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="bg-[#17191E] border border-[#2D323B] rounded-sm p-12 text-center max-w-xl mx-auto space-y-4">
             <div className="w-12 h-12 rounded-full bg-[#F02B35]/20 border border-[#F02B35]/40 flex items-center justify-center text-[#F02B35] mx-auto">

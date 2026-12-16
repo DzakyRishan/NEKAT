@@ -20,6 +20,7 @@ interface Row {
   difficulty: string;
   price_from: number | null;
   featured: boolean;
+  booking_count: number;
   sort_order: number;
   category_name: string | null;
 }
@@ -34,11 +35,11 @@ export default async function AdminPackagesPage({
   const ok = typeof params.ok === 'string' ? OK_MESSAGE[params.ok] : undefined;
 
   const rows = (await query(
-    `SELECT p.id, p.slug, p.name, p.location, p.difficulty, p.price_from, p.featured, p.sort_order,
+    `SELECT p.id, p.slug, p.name, p.location, p.difficulty, p.price_from, p.featured, p.booking_count, p.sort_order,
             c.name AS category_name
        FROM packages p
        LEFT JOIN categories c ON c.id = p.activity_category
-      ORDER BY p.sort_order, p.name`
+      ORDER BY p.booking_count DESC, p.sort_order, p.name`
   )) as Row[];
 
   const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
@@ -85,6 +86,7 @@ export default async function AdminPackagesPage({
                   <th className="px-4 py-3">Paket</th>
                   <th className="px-4 py-3">Kategori</th>
                   <th className="px-4 py-3">Kesulitan</th>
+                  <th className="px-4 py-3">Peminat</th>
                   <th className="px-4 py-3">Harga mulai</th>
                   <th className="px-4 py-3">Aksi</th>
                 </tr>
@@ -107,6 +109,7 @@ export default async function AdminPackagesPage({
                     </td>
                     <td className="px-4 py-3 text-neutral-300">{r.category_name ?? '-'}</td>
                     <td className="px-4 py-3 text-neutral-300">{r.difficulty}</td>
+                    <td className="px-4 py-3 text-[#FF6A24] font-mono">{r.booking_count}+</td>
                     <td className="px-4 py-3 text-neutral-300 whitespace-nowrap">
                       {r.price_from === null ? 'Konfirmasi' : rupiah.format(r.price_from)}
                     </td>

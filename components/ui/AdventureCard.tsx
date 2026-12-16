@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { AdventurePackage } from '@/types';
 import { DifficultyBadge } from './DifficultyBadge';
 import { Button } from './Button';
-import { MapPin, Clock, ArrowRight, MessageSquare } from 'lucide-react';
+import { MapPin, Clock, ArrowRight, MessageSquare, Flame, Users } from 'lucide-react';
 
 interface AdventureCardProps {
   packageData: AdventurePackage;
@@ -62,15 +62,24 @@ export const AdventureCard: React.FC<AdventureCardProps> = ({
           </span>
         </div>
 
-        {/* Duration Chip if available */}
-        {packageData.duration && (
-          <div className="absolute bottom-3 left-3 z-10">
+        {/* Bottom Chips: Duration & Popular Badge */}
+        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 z-10 pointer-events-none">
+          {packageData.duration ? (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-mono bg-black/80 text-[#D7FF3F] border border-white/10 rounded-xs backdrop-blur-xs">
               <Clock className="w-3 h-3 text-[#D7FF3F]" />
               {packageData.duration}
             </span>
-          </div>
-        )}
+          ) : (
+            <span />
+          )}
+
+          {packageData.featured && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-heading font-bold uppercase tracking-wider bg-[#F02B35] text-white rounded-xs shadow-md shadow-black/50">
+              <Flame className="w-3 h-3 fill-current text-[#D7FF3F]" />
+              Disukai Pengunjung
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Card Content */}
@@ -93,8 +102,24 @@ export const AdventureCard: React.FC<AdventureCardProps> = ({
           </p>
         </div>
 
-        {/* Bottom Section: Price note + CTAs */}
-        <div className="pt-3 border-t border-[#2D323B] space-y-3">
+        {/* Bottom Section: Popularity + Price note + CTAs */}
+        <div className="pt-3 border-t border-[#2D323B] space-y-2.5">
+          {typeof packageData.bookingCount === 'number' && packageData.bookingCount > 0 && (
+            <div className="flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1.5 font-heading uppercase tracking-wider text-neutral-400">
+                {packageData.featured ? (
+                  <Flame className="w-3.5 h-3.5 text-[#FF6A24]" />
+                ) : (
+                  <Users className="w-3.5 h-3.5 text-neutral-400" />
+                )}
+                Antusiasme
+              </span>
+              <span className="text-[11px] font-semibold text-white">
+                <strong className="text-[#FF6A24] font-mono">{packageData.bookingCount}+</strong> petualang memesan
+              </span>
+            </div>
+          )}
+
           <div className="flex items-center justify-between text-xs">
             <span className="font-heading uppercase tracking-wider text-neutral-400">Status Biaya</span>
             <span className="text-[11px] font-semibold text-[#D7FF3F] truncate max-w-[65%] text-right">

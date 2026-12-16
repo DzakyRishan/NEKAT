@@ -54,6 +54,7 @@ CREATE TABLE packages (
   image_url           TEXT NOT NULL,
   image_alt           TEXT NOT NULL,
   featured            BOOLEAN NOT NULL DEFAULT FALSE,
+  booking_count       INTEGER NOT NULL DEFAULT 45 CHECK (booking_count >= 0),
   sort_order          INTEGER NOT NULL DEFAULT 0,
   created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
