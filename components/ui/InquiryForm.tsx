@@ -10,28 +10,6 @@ const LOGIN_URL = `/login?callbackUrl=${encodeURIComponent('/#kontak')}`;
 const CUSTOM_ACTIVITY_VALUE = 'Kustom Ekspedisi / Belum Yakin';
 const OTHER_ACTIVITY_SELECT_VALUE = '__OTHER_ACTIVITY__';
 const RECOMMEND_DEST_VALUE = 'Butuh Rekomendasi Destinasi';
-const GENERIC_ACTIVITY_WORDS = new Set([
-  'pendakian',
-  'arung',
-  'jeram',
-  'ekspedisi',
-  'rock',
-  'climbing',
-  'kaldera',
-  'sungai',
-  'paralayang',
-  'surfing',
-  'off-road',
-  'kepulauan',
-  'tebing',
-  'puncak',
-  'bukit',
-  'trekking',
-  'gunung',
-  'kawah',
-  'ngarai',
-  'lembah',
-]);
 
 interface InquiryFormProps {
   packages: AdventurePackage[];
@@ -207,41 +185,17 @@ export const InquiryForm: React.FC<InquiryFormProps> = ({
     }
   };
 
-  // Katalog aktivitas per wilayah (menggabungkan paket utama + sampleActivities tiap wilayah tanpa duplikat)
+  // Katalog aktivitas per wilayah diambil langsung dari daftar paket aktif (otomatis ikut berubah saat admin menambah/menghapus paket)
   const { activityGroups, activityRegionMap } = useMemo(() => {
     const regionMap = new Map<string, string>();
     const groups = destinations.map((dest) => {
-      const regionPackages = packages.filter((p) => p.region === dest.region);
-      const pkgTextCorpus = regionPackages
-        .map((p) => `${p.name} ${p.location}`.toLowerCase())
-        .join(' ');
-
-      const items: { value: string; label: string; destinationName: string }[] = regionPackages.map(
-        (pkg) => ({
+      const items = packages
+        .filter((p) => p.region === dest.region)
+        .map((pkg) => ({
           value: pkg.name,
           label: `${pkg.name} (${pkg.difficulty})`,
           destinationName: dest.name,
-        })
-      );
-
-      for (const sample of dest.sampleActivities ?? []) {
-        const keywords = sample
-          .toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, ' ')
-          .split(/\s+/)
-          .filter((w) => w.length >= 4 && !GENERIC_ACTIVITY_WORDS.has(w));
-
-        const alreadyCovered =
-          keywords.length > 0 && keywords.some((kw) => pkgTextCorpus.includes(kw));
-
-        if (!alreadyCovered) {
-          items.push({
-            value: sample,
-            label: `${sample} (Eksplorasi)`,
-            destinationName: dest.name,
-          });
-        }
-      }
+        }));
 
       for (const item of items) {
         regionMap.set(item.value, dest.name);

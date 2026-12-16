@@ -19,7 +19,6 @@ const BY_SA_3 = 'https://creativecommons.org/licenses/by-sa/3.0/';
 const BY_3 = 'https://creativecommons.org/licenses/by/3.0/';
 const BY_2_5 = 'https://creativecommons.org/licenses/by/2.5/';
 const BY_2 = 'https://creativecommons.org/licenses/by/2.0/';
-const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
 
 export const PHOTO_CREDITS: PhotoCredit[] = [
   {
@@ -78,20 +77,6 @@ export const PHOTO_CREDITS: PhotoCredit[] = [
     license: 'CC BY 3.0',
     licenseUrl: BY_3,
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bike_I_(203077639).jpeg',
-  },
-  {
-    subject: 'Bamboo Rafting Loksado',
-    author: 'Toni Sitania',
-    license: 'CC BY-SA 4.0',
-    licenseUrl: BY_SA_4,
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Festival_Rakit_Bambu_Loksado.jpg',
-  },
-  {
-    subject: 'Susur gua karst',
-    author: 'Rákász Mihály',
-    license: 'Public domain',
-    licenseUrl: CC0,
-    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Barlangkutat%C3%A1s,_Vajdai_P%C3%A9ter.jpg',
   },
   {
     subject: 'Hutan hujan Borneo',

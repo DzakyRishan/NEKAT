@@ -156,7 +156,12 @@ export function NekatLandingPage({ data, user }: NekatLandingPageProps) {
         />
 
         {/* 7. Destination Explorer */}
-        <DestinationExplorer destinations={data.destinations} onSelectRegion={handleSelectRegion} />
+        <DestinationExplorer
+          destinations={data.destinations}
+          packages={data.packages}
+          onSelectRegion={handleSelectRegion}
+          onOpenPackage={(pkg) => setDetailModalPackage(pkg)}
+        />
 
         {/* 8. Why NEKAT / Brand Differentiators */}
         <WhyNekatSection />

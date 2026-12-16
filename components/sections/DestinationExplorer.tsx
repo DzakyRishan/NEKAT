@@ -2,18 +2,22 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { RegionId, IndonesianDestination } from '@/types';
+import { RegionId, IndonesianDestination, AdventurePackage } from '@/types';
 import { SectionHeading } from '../ui/SectionHeading';
 import { MapPin, ArrowRight } from 'lucide-react';
 
 interface DestinationExplorerProps {
   destinations: IndonesianDestination[];
+  packages: AdventurePackage[];
   onSelectRegion: (region: RegionId) => void;
+  onOpenPackage?: (pkg: AdventurePackage) => void;
 }
 
 export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
   destinations,
+  packages,
   onSelectRegion,
+  onOpenPackage,
 }) => {
   return (
     <section id="destinasi" className="py-20 lg:py-28 bg-[#17191E] border-b border-[#2D323B]">
@@ -28,7 +32,10 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
 
         {/* Geographic Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {destinations.map((dest) => (
+          {destinations.map((dest) => {
+            const regionPackages = packages.filter((p) => p.region === dest.region);
+
+            return (
             <div
               key={dest.id}
               className="group relative flex flex-col justify-between bg-[#101114] border border-[#2D323B] hover:border-[#FF6A24] rounded-sm overflow-hidden transition-all duration-300 shadow-md"
@@ -69,19 +76,27 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
 
                 <div className="pt-3 border-t border-[#2D323B]/60 space-y-3">
                   <div>
-                    <span className="text-[10px] font-heading uppercase tracking-widest text-neutral-400 block mb-1">
-                      Aktivitas Menantang:
+                    <span className="text-[10px] font-heading uppercase tracking-widest text-neutral-400 block mb-1.5">
+                      Aktivitas Menantang ({regionPackages.length}):
                     </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {dest.sampleActivities.map((act, i) => (
-                        <span
-                          key={i}
-                          className="px-2 py-0.5 text-[11px] bg-[#17191E] border border-white/5 text-neutral-300 rounded-xs"
-                        >
-                          {act}
-                        </span>
-                      ))}
-                    </div>
+                    {regionPackages.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {regionPackages.map((pkg) => (
+                          <button
+                            key={pkg.id}
+                            type="button"
+                            onClick={() => onOpenPackage ? onOpenPackage(pkg) : onSelectRegion(dest.region)}
+                            className="px-2 py-0.5 text-[11px] bg-[#17191E] border border-white/10 hover:border-[#F02B35] text-neutral-200 hover:text-white rounded-xs transition-colors text-left cursor-pointer"
+                          >
+                            {pkg.name}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-neutral-500 italic">
+                        Belum ada paket di wilayah ini.
+                      </p>
+                    )}
                   </div>
 
                   <button
@@ -94,7 +109,8 @@ export const DestinationExplorer: React.FC<DestinationExplorerProps> = ({
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

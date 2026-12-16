@@ -76,53 +76,6 @@ INSERT INTO packages (
     5
   ),
   (
-    'loksado-bamboo-rafting',
-    'bamboo-rafting-sungai-loksado',
-    'Bamboo Rafting Sungai Loksado',
-    'Loksado, Hulu Sungai Selatan, Kalimantan Selatan',
-    'Kalimantan',
-    'water',
-    'MENENGAH',
-    'Estimasi 1 Hari (2.5 - 3 Jam Pengarungan)',
-    NULL,
-    'Harga dan jadwal: konfirmasi dengan tim NEKAT',
-    'Menyusuri jeram berbatu Sungai Amandit di atas rakit bambu tradisional (lanting) yang dikemudikan joki bambu suku Dayak Meratus.',
-    'Berbeda dari perahu karet modern, bamboo rafting Loksado mengandalkan kelenturan belasan batang bambu petung yang dirakit tradisional untuk menembus jeram berbatu Sungai Amandit di bawah kanopi hutan hujan Pegunungan Meratus.',
-    ARRAY[
-      'Sensasi meluncur di atas jeram berbatu dengan rakit bambu tradisional lanting',
-      'Dikemudikan langsung oleh joki rakit lokal Loksado yang mahir membaca arus sungai',
-      'Pemandangan hutan tropis Meratus, jembatan gantung, dan kehidupan tepi sungai',
-      'Singgah di kawasan air terjun Haratai di kaki Pegunungan Meratus'
-    ],
-    'Ringan ke Sedang — Mampu menjaga keseimbangan duduk/berdiri di atas rakit bambu dan nyaman terkena cipratan arus sungai.',
-    ARRAY[
-      '1 unit rakit bambu tradisional (kapasitas 2-3 peserta) beserta joki lokal berpengalaman',
-      'Jaket pelampung keselamatan (life jacket) selama pengarungan',
-      'Transportasi lokal penjemputan dari titik finish kembali ke titik awal Loksado',
-      'Konsumsi makan siang khas Banjar setelah selesai pengarungan'
-    ],
-    ARRAY[
-      'Transportasi darat Banjarmasin / Bandara Syamsudin Noor menuju Loksado PP',
-      'Dry bag pribadi untuk ponsel dan kamera',
-      'Penginapan resort/homestay di kawasan Loksado (opsional)'
-    ],
-    ARRAY[
-      'Mengenakan pakaian cepat kering dan sandal gunung bertali anti-selip',
-      'Menyimpan seluruh perangkat elektronik di dalam kantong kedap air berlapis',
-      'Membawa pakaian ganti lengkap dan handuk'
-    ],
-    ARRAY[
-      'Wajib mengenakan life jacket terkunci selama berada di atas rakit bambu.',
-      'Pengarungan ditunda apabila terjadi hujan lebat di hulu Pegunungan Meratus yang memicu kenaikan debit air mendadak.'
-    ],
-    'Ketersediaan rakit bambu dikoordinasikan bersama komunitas joki lanting lokal Loksado.',
-    '/images/bamboo-rafting-loksado.jpg',
-    'Peserta dengan pelampung mengarungi sungai menggunakan rakit bambu tradisional Loksado Kalimantan Selatan',
-    FALSE,
-    126,
-    8
-  ),
-  (
     'bunaken-wall-diving',
     'wall-diving-bunaken-wakatobi',
     'Wall Diving Bunaken & Wakatobi',
@@ -499,53 +452,6 @@ INSERT INTO packages (
     18
   ),
   (
-    'sangkulirang-karst-trek',
-    'trekking-karst-sangkulirang',
-    'Trekking Karst Sangkulirang',
-    'Sangkulirang-Mangkalihat, Kutai Timur, Kalimantan Timur',
-    'Kalimantan',
-    'rock',
-    'MENANTANG',
-    'Estimasi 4 Hari 3 Malam',
-    NULL,
-    'Harga dan jadwal: konfirmasi dengan tim NEKAT',
-    'Menjelajahi labirin perbukitan karst purba, mulut gua raksasa di tengah rimba Kalimantan Timur, dan sungai bawah tanah biru jernih.',
-    'Bentang Karst Sangkulirang-Mangkalihat membentang seluas ratusan ribu hektare di pedalaman Kalimantan Timur. Ekspedisi ini menggabungkan jungle trekking menembus hutan kapur, susur gua (caving) vertikal-horizontal yang megah, dan mata air karst sebening kaca.',
-    ARRAY[
-      'Trekking menembus koridor tebing kapur dan mulut gua raksasa kawasan Sangkulirang',
-      'Susur ruang gua berornamen stalaktit-stalagmit purba dengan perlengkapan caving lengkap',
-      'Menyegarkan diri di mata air dan sungai karst biru kehijauan di kaki tebing',
-      'Didampingi speleolog / pemandu susur gua dan masyarakat penjaga karst lokal'
-    ],
-    'Tinggi — Nyaman berada di ruang gua gelap/sempit (tidak klaustrofobia), sanggup merangkak/memanjat batuan kapur lembap dan trekking hutan 4-6 jam.',
-    ARRAY[
-      'Helm caving, headlamp utama & cadangan, serta perlengkapan single rope technique (SRT) bila diperlukan',
-      'Pemandu susur gua berpengalaman kawasan karst Kalimantan Timur',
-      'Perizinan akses desa & kawasan konservasi karst setempat',
-      'Tenda kemah, konsumsi lapangan, dan transportasi 4x4 lokal dari Sangatta/Berau ke titik trek'
-    ],
-    ARRAY[
-      'Tiket penerbangan menuju Balikpapan/Samarinda atau Berau PP',
-      'Coverall/pakaian susur gua tahan lumpur, sarung tangan kerja, dan sepatu boot karet/trekking',
-      'Asuransi perjalanan ekspedisi mandiri'
-    ],
-    ARRAY[
-      'Membawa minimal 2 sumber cahaya (headlamp tahan air) beserta baterai cadangan',
-      'Menggunakan sarung tangan pelindung dan pelindung lutut saat menyusuri lorong berbatu',
-      'Menjaga kondisi fisik prima dan bebas dari gangguan pernapasan berat'
-    ],
-    ARRAY[
-      'Gua karst yang memiliki aliran sungai bawah tanah tidak boleh dimasuki saat curah hujan tinggi di hulu karena risiko banjir gua.',
-      'Kawasan gua prasejarah dengan gambar tangan purba hanya boleh diamati dari batas aman tanpa sentuhan.'
-    ],
-    'Rute gua dibatasi untuk kelompok kecil (4-8 orang) demi keselamatan dan kelestarian ekosistem karst.',
-    '/images/karst-sangkulirang.jpg',
-    'Penjelajah gua mengenakan helm kuning dengan headlamp saat menuruni celah batu kapur karst sempit',
-    FALSE,
-    54,
-    19
-  ),
-  (
     'carstensz-pyramid-expedition',
     'ekspedisi-carstensz-pyramid',
     'Ekspedisi Carstensz Pyramid 4.884 mdpl',
@@ -619,7 +525,7 @@ ON CONFLICT (id) DO UPDATE SET
 -- Tautkan destinasi Kalimantan, Sulawesi, dan Maluku & Papua ke paket utamanya
 -- serta ganti foto destinasi Sulawesi dengan foto asli menara karst Rammang-Rammang
 UPDATE destinations
-   SET related_package_slug = 'bamboo-rafting-sungai-loksado'
+   SET related_package_slug = 'jungle-expedition-meratus'
  WHERE id = 'dest-kalimantan';
 
 UPDATE destinations
